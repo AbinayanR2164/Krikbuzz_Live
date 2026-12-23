@@ -1,0 +1,12 @@
+{
+  "name": "krikbuzz-live-server",
+  "version": "1.0.0",
+  "description": "Backend API, WebSocket hub, and live ball simulator for Krikbuzz Live",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
