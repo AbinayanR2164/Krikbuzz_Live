@@ -228,11 +228,18 @@ async function simulateOneBall(matchId = "demo") {
     const finishedInnings = result.ball.innings;
     prisma.ball
       .findMany({
-        where: { matchId: payload.matchId, innings: finishedInnings },
-        orderBy: { seq: "asc" },
-        take: 180,
+        where: { matchId: payload.matchId, seq: { lte: result.ball.seq } },
+        orderBy: { seq: "desc" },
+        take: 60,
       })
-      .then(async (inningsBalls) => {
+      .then(async (recentBalls) => {
+        // Take only the contiguous balls from the just-completed innings
+        const inningsBallsDesc = [];
+        for (const b of recentBalls) {
+          if (b.innings !== finishedInnings) break;
+          inningsBallsDesc.push(b);
+        }
+        const inningsBalls = inningsBallsDesc.reverse();
         const highlights = await generateInningsSummary(
           { ...result.match, battingTeam: payload.matchState ? result.match.bowlingTeam : result.match.battingTeam },
           finishedInnings,
