@@ -53,7 +53,7 @@ export function Scoreboard({
   onSimulate,
   onSelectPlayer,
 }: ScoreboardProps) {
-  const tiltRef = useTilt3D<HTMLElement>(2.0);
+  const tiltRef = useTilt3D<HTMLDivElement>(2.0);
   const scoreNumRef = useRef<HTMLHeadingElement | null>(null);
   const reducedMotion = useReducedMotion();
   const prevScoreKeyRef = useRef<string>("");
@@ -73,15 +73,17 @@ export function Scoreboard({
 
   if (loading && !match) {
     return (
-      <section className="rounded-2xl border border-[#E3E8EC] bg-white p-6 shadow-xs">
-        <div className="h-4 w-48 animate-pulse rounded bg-[#EEF1F4]" />
-        <div className="mt-5 h-16 w-60 animate-pulse rounded bg-[#EEF1F4]" />
-        <div className="mt-5 flex gap-2">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-8 w-8 animate-pulse rounded-lg bg-[#EEF1F4]" />
-          ))}
-        </div>
-      </section>
+      <div className="scoreboard-glitter-wrap">
+        <section className="rounded-[15px] bg-white p-6">
+          <div className="h-4 w-48 animate-pulse rounded bg-[#EEF1F4]" />
+          <div className="mt-5 h-16 w-60 animate-pulse rounded bg-[#EEF1F4]" />
+          <div className="mt-5 flex gap-2">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="h-8 w-8 animate-pulse rounded-lg bg-[#EEF1F4]" />
+            ))}
+          </div>
+        </section>
+      </div>
     );
   }
 
@@ -99,11 +101,11 @@ export function Scoreboard({
       : null;
 
   return (
-    <section
-      ref={tiltRef}
-      aria-label="Live scoreboard"
-      className="rounded-2xl border border-[#E3E8EC] bg-white p-5 shadow-xs sm:p-6"
-    >
+    <div ref={tiltRef} className="scoreboard-glitter-wrap">
+      <section
+        aria-label="Live scoreboard"
+        className="rounded-[15px] bg-white p-5 sm:p-6"
+      >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E3E8EC] pb-3.5">
         {/* Clean Flag VS Match Header (like broadcast match cards) */}
         <div className="flex flex-wrap items-center gap-2.5">
@@ -282,6 +284,7 @@ export function Scoreboard({
           </span>
         )}
       </div>
-    </section>
+      </section>
+    </div>
   );
 }
