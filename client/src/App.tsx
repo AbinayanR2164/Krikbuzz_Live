@@ -4,14 +4,18 @@ import { AuthModal } from "./components/AuthModal";
 import { BallFeed } from "./components/BallFeed";
 import { BottomNav, type AppTab } from "./components/BottomNav";
 import { ChatPanel } from "./components/ChatPanel";
+import { EventBurst } from "./components/EventBurst";
 import { Header } from "./components/Header";
+import { IntroSplash } from "./components/IntroSplash";
 import { PredictionsPanel } from "./components/PredictionsPanel";
 import { Scoreboard } from "./components/Scoreboard";
+import { WagonWheelSection } from "./components/WagonWheelSection";
 import { useMatchSocket } from "./hooks/useMatchSocket";
 import { getMe, simulateBall } from "./lib/api";
 import type { User } from "./types";
 
 const TOKEN_KEY = "krikbuzz_token";
+const SPLASH_KEY = "krikbuzz_splash_seen";
 
 export default function App() {
   const [token, setToken] = useState<string | null>(() => localStorage.getItem(TOKEN_KEY));
@@ -20,6 +24,13 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<AppTab>("live");
   const [simulating, setSimulating] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [showSplash, setShowSplash] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem(SPLASH_KEY) !== "1";
+    } catch {
+      return true;
+    }
+  });
 
   const {
     match,
@@ -89,8 +100,21 @@ export default function App() {
     }
   }
 
+  function handleSplashComplete() {
+    try {
+      sessionStorage.setItem(SPLASH_KEY, "1");
+    } catch {
+      // Ignore storage errors
+    }
+    setShowSplash(false);
+  }
+
   return (
     <div className="min-h-screen pb-20 md:pb-8">
+      {showSplash && <IntroSplash onComplete={handleSplashComplete} />}
+
+      <EventBurst latestBall={balls[0] || null} />
+
       <Header
         status={status}
         user={user}
@@ -111,8 +135,9 @@ export default function App() {
         />
 
         <div className="grid gap-5 md:grid-cols-12">
-          {/* Primary Feed (always visible on desktop, or when Live tab active on mobile) */}
-          <div className={`${activeTab === "live" ? "block" : "hidden"} md:col-span-7 md:block`}>
+          {/* Primary Feed + Wagon Wheel */}
+          <div className={`${activeTab === "live" ? "block" : "hidden"} space-y-5 md:col-span-7 md:block`}>
+            <WagonWheelSection balls={balls} />
             <BallFeed balls={balls} loading={loading} error={error} onRetry={retry} />
           </div>
 

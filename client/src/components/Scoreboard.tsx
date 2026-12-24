@@ -1,5 +1,9 @@
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
 import { Loader2, Play } from "lucide-react";
 import type { BallMessage, Match } from "../types";
+import { useTilt3D } from "../hooks/useTilt3D";
+import { useReducedMotion } from "../hooks/useReducedMotion";
 
 interface ScoreboardProps {
   match: Match | null;
@@ -46,6 +50,24 @@ export function Scoreboard({
   simulating,
   onSimulate,
 }: ScoreboardProps) {
+  const tiltRef = useTilt3D<HTMLElement>(2.2);
+  const scoreNumRef = useRef<HTMLHeadingElement | null>(null);
+  const reducedMotion = useReducedMotion();
+  const prevScoreKeyRef = useRef<string>("");
+
+  useEffect(() => {
+    if (!match || !scoreNumRef.current) return;
+    const key = `${match.runs}/${match.wickets}`;
+    if (prevScoreKeyRef.current && prevScoreKeyRef.current !== key && !reducedMotion) {
+      gsap.fromTo(
+        scoreNumRef.current,
+        { scale: 1.09, y: -4 },
+        { scale: 1, y: 0, duration: 0.34, ease: "back.out(2.2)" }
+      );
+    }
+    prevScoreKeyRef.current = key;
+  }, [match?.runs, match?.wickets, reducedMotion]);
+
   if (loading && !match) {
     return (
       <section className="rounded-2xl border border-[var(--line-subtle)] bg-[#121816] p-6">
@@ -75,6 +97,7 @@ export function Scoreboard({
 
   return (
     <section
+      ref={tiltRef}
       aria-label="Live scoreboard"
       className="rounded-2xl border border-[var(--line-subtle)] bg-[#121816] p-5 sm:p-6"
     >
@@ -126,7 +149,10 @@ export function Scoreboard({
             <span className="font-display text-3xl font-bold tracking-wide text-[#9BB0A5] sm:text-4xl">
               {match.battingTeam}
             </span>
-            <h1 className="font-display text-6xl font-extrabold leading-none tracking-tight text-[#F2F7F4] tabular-nums sm:text-7xl">
+            <h1
+              ref={scoreNumRef}
+              className="font-display text-6xl font-extrabold leading-none tracking-tight text-[#F2F7F4] tabular-nums sm:text-7xl will-change-transform"
+            >
               {match.runs}/{match.wickets}
             </h1>
             <span className="font-display text-2xl font-semibold text-[#9BB0A5] tabular-nums">

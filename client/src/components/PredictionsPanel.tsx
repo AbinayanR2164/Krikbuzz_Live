@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, Loader2, Lock, Trophy } from "lucide-react";
 import { getLeaderboard, getMyPredictions, submitPrediction } from "../lib/api";
+import { useTilt3D } from "../hooks/useTilt3D";
 import type { LeaderboardRow, Match, Prediction, PredictionBucket, User } from "../types";
 
 interface PredictionsPanelProps {
@@ -16,6 +17,38 @@ const BUCKETS: { id: PredictionBucket; label: string; hint: string }[] = [
   { id: "6-10", label: "6–10", hint: "Steady" },
   { id: "11+", label: "11+", hint: "Big over" },
 ];
+
+function BucketTiltButton({
+  label,
+  hint,
+  active,
+  disabled,
+  onClick,
+}: {
+  label: string;
+  hint: string;
+  active: boolean;
+  disabled: boolean;
+  onClick: () => void;
+}) {
+  const tiltRef = useTilt3D<HTMLButtonElement>(6);
+  return (
+    <button
+      ref={tiltRef}
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      className={`rounded-xl px-2 py-2.5 text-center transition disabled:opacity-45 ${
+        active
+          ? "border border-[#F59E0B] bg-[#F59E0B]/14 text-[#FCD34D]"
+          : "border border-[var(--line-subtle)] bg-[#18201D] text-[#F2F7F4] hover:border-[var(--line-strong)]"
+      }`}
+    >
+      <div className="font-display text-xl font-bold tabular-nums">{label}</div>
+      <div className="text-[10px] text-[#9BB0A5]">{hint}</div>
+    </button>
+  );
+}
 
 function getNextPredictableTarget(match: Match | null): { innings: number; over: number } | null {
   if (!match) return null;
@@ -150,25 +183,16 @@ export function PredictionsPanel({
               </p>
 
               <div className="grid grid-cols-3 gap-2">
-                {BUCKETS.map((b) => {
-                  const active = selectedBucket === b.id;
-                  return (
-                    <button
-                      key={b.id}
-                      type="button"
-                      disabled={alreadyPredicted}
-                      onClick={() => setSelectedBucket(b.id)}
-                      className={`rounded-xl px-2 py-2.5 text-center transition disabled:opacity-45 ${
-                        active
-                          ? "border border-[#F59E0B] bg-[#F59E0B]/14 text-[#FCD34D]"
-                          : "border border-[var(--line-subtle)] bg-[#18201D] text-[#F2F7F4] hover:border-[var(--line-strong)]"
-                      }`}
-                    >
-                      <div className="font-display text-xl font-bold tabular-nums">{b.label}</div>
-                      <div className="text-[10px] text-[#9BB0A5]">{b.hint}</div>
-                    </button>
-                  );
-                })}
+                {BUCKETS.map((b) => (
+                  <BucketTiltButton
+                    key={b.id}
+                    label={b.label}
+                    hint={b.hint}
+                    active={selectedBucket === b.id}
+                    disabled={alreadyPredicted}
+                    onClick={() => setSelectedBucket(b.id)}
+                  />
+                ))}
               </div>
 
               {alreadyPredicted ? (
