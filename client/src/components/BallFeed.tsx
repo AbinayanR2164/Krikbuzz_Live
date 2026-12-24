@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { AlertCircle, RefreshCw } from "lucide-react";
 import type { BallMessage } from "../types";
 
@@ -18,18 +19,25 @@ function getBadgeClasses(eventType: string) {
     case "wicket":
       return "bg-[#DC2626] text-white";
     case "wide":
-      return "bg-[#EDE9FE] text-[#6D28D9] ring-1 ring-[#DDD6FE]";
+      return "bg-[#EDE9FE] text-[#6D28D9]";
     case "dot":
-      return "bg-[#EEF1F4] text-[#4B5563]";
+      return "bg-[#EEF1F4] text-[#6B7280]";
     default:
       return "bg-[#E6F4EF] text-[#045C45]";
   }
 }
 
+function getRowHighlight(eventType: string) {
+  if (eventType === "wicket") return "bg-[#FEF2F2]/65";
+  if (eventType === "6") return "bg-[#FFFBEB]/75";
+  if (eventType === "4") return "bg-[#EFF6FF]/65";
+  return "";
+}
+
 function getBadgeLabel(eventType: string) {
-  if (eventType === "dot") return "0";
+  if (eventType === "dot") return "•";
   if (eventType === "wicket") return "W";
-  if (eventType === "wide") return "WD";
+  if (eventType === "wide") return "Wd";
   return eventType;
 }
 
@@ -37,9 +45,9 @@ export function BallFeed({ balls, loading, error, onRetry, onSelectPlayer }: Bal
   return (
     <section
       aria-label="Ball by ball commentary"
-      className="rounded-2xl border border-[#E3E8EC] bg-white p-4 shadow-xs sm:p-5"
+      className="rounded-2xl border border-[#E3E8EC] bg-white shadow-xs"
     >
-      <div className="flex items-center justify-between border-b border-[#E3E8EC] pb-3">
+      <div className="flex items-center justify-between border-b border-[#E3E8EC] px-4 py-3 sm:px-5">
         <h2 className="text-sm font-bold text-[#111827]">Ball-by-ball commentary</h2>
         <span className="text-xs font-medium text-[#6B7280] tabular-nums">
           {balls.length} {balls.length === 1 ? "ball" : "balls"}
@@ -49,7 +57,7 @@ export function BallFeed({ balls, loading, error, onRetry, onSelectPlayer }: Bal
       {error && (
         <div
           role="alert"
-          className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#FEF2F2] p-3.5 text-xs text-[#991B1B] ring-1 ring-[#FECACA]"
+          className="m-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#FEF2F2] p-3.5 text-xs text-[#991B1B] ring-1 ring-[#FECACA]"
         >
           <div className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0 text-[#DC2626]" aria-hidden="true" />
@@ -67,76 +75,101 @@ export function BallFeed({ balls, loading, error, onRetry, onSelectPlayer }: Bal
       )}
 
       {loading && balls.length === 0 ? (
-        <div className="divide-y divide-[#E3E8EC]">
+        <div className="divide-y divide-[#E3E8EC] px-4 sm:px-5">
           {Array.from({ length: 5 }).map((_, idx) => (
-            <div key={idx} className="flex items-start gap-3.5 py-4">
-              <div className="h-9 w-9 shrink-0 animate-pulse rounded-lg bg-[#EEF1F4]" />
-              <div className="flex-1 space-y-2">
-                <div className="h-3 w-36 animate-pulse rounded bg-[#EEF1F4]" />
-                <div className="h-4 w-full animate-pulse rounded bg-[#EEF1F4]" />
-              </div>
+            <div key={idx} className="flex items-center gap-3 py-3.5">
+              <div className="h-4 w-8 animate-pulse rounded bg-[#EEF1F4]" />
+              <div className="h-7 w-7 shrink-0 animate-pulse rounded-md bg-[#EEF1F4]" />
+              <div className="h-4 flex-1 animate-pulse rounded bg-[#EEF1F4]" />
             </div>
           ))}
         </div>
       ) : balls.length === 0 ? (
-        <div className="py-12 text-center">
+        <div className="px-4 py-12 text-center">
           <p className="text-sm font-semibold text-[#111827]">No deliveries yet</p>
           <p className="mt-1 text-xs text-[#6B7280]">
             Live balls stream automatically every 2.5 seconds.
           </p>
         </div>
       ) : (
-        <ul className="divide-y divide-[#E3E8EC]" aria-live="polite">
-          {balls.map((ball, index) => (
-            <li
-              key={ball.seq}
-              className={`flex items-start gap-3.5 py-3.5 ${
-                index === 0 ? "animate-ball-in" : ""
-              }`}
-            >
-              <div className="flex w-10 shrink-0 flex-col items-center gap-1">
-                <span className="text-[11px] font-bold text-[#4B5563] tabular-nums">
-                  {ball.over - 1}.{ball.ballInOver}
-                </span>
-                <span
-                  className={`flex h-8 w-8 items-center justify-center rounded-lg text-xs font-extrabold ${getBadgeClasses(
-                    ball.eventType
-                  )}`}
-                  aria-label={`Event ${ball.eventType}`}
-                >
-                  {getBadgeLabel(ball.eventType)}
-                </span>
-              </div>
+        <ul
+          className="max-h-[560px] divide-y divide-[#EEF1F4] overflow-y-auto"
+          aria-live="polite"
+        >
+          {balls.map((ball, index) => {
+            const prevBall = index > 0 ? balls[index - 1] : null;
+            const showOverDivider =
+              prevBall && (prevBall.over !== ball.over || prevBall.innings !== ball.innings);
 
-              <div className="min-w-0 flex-1 pt-0.5">
-                <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
-                  <span className="font-medium text-[#6B7280]">
-                    <button
-                      type="button"
-                      onClick={() => onSelectPlayer(ball.bowler)}
-                      className="font-medium text-[#4B5563] underline-offset-2 hover:text-[#044A39] hover:underline"
-                    >
-                      {ball.bowler}
-                    </button>{" "}
-                    to{" "}
-                    <button
-                      type="button"
-                      onClick={() => onSelectPlayer(ball.batter)}
-                      className="font-semibold text-[#111827] underline-offset-2 hover:text-[#044A39] hover:underline"
-                    >
-                      {ball.batter}
-                    </button>
+            return (
+              <Fragment key={ball.seq}>
+                {showOverDivider && (
+                  <li
+                    aria-label={`End of over ${ball.over}`}
+                    className="flex items-center justify-between bg-[#F4F6F8] px-4 py-1.5 text-[11px] font-bold text-[#4B5563] sm:px-5"
+                  >
+                    <span>
+                      End of Over {ball.over} · Innings {ball.innings}
+                    </span>
+                    <span className="tabular-nums text-[#044A39]">
+                      {ball.score.runs}/{ball.score.wickets} ({ball.score.overs})
+                    </span>
+                  </li>
+                )}
+
+                <li
+                  title={`Delivery #${ball.seq} · ${ball.bowler} to ${ball.batter}`}
+                  className={`flex items-start gap-3 px-4 py-2.5 transition-colors hover:bg-[#F9FAFB] sm:px-5 ${getRowHighlight(
+                    ball.eventType
+                  )} ${index === 0 ? "animate-ball-in" : ""}`}
+                >
+                  {/* Crisp horizontal over + event badge */}
+                  <span className="w-8 shrink-0 pt-1 text-right text-xs font-bold text-[#4B5563] tabular-nums">
+                    {ball.over - 1}.{ball.ballInOver}
                   </span>
-                  <span className="text-[11px] text-[#6B7280] tabular-nums">
-                    {ball.score.runs}/{ball.score.wickets} · #{ball.seq}
+
+                  <span
+                    className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[11px] font-extrabold ${getBadgeClasses(
+                      ball.eventType
+                    )}`}
+                    aria-label={`Event ${ball.eventType}`}
+                  >
+                    {getBadgeLabel(ball.eventType)}
                   </span>
-                </div>
-                <p className="mt-1 text-sm leading-relaxed text-[#1F2937]">
-                  {ball.commentary}
-                </p>
-              </div>
-            </li>
-          ))}
+
+                  {/* Clean commentary copy */}
+                  <div className="min-w-0 flex-1 pt-0.5">
+                    <p className="text-[13px] leading-snug text-[#1F2937]">
+                      <button
+                        type="button"
+                        onClick={() => onSelectPlayer(ball.bowler)}
+                        className="font-semibold text-[#4B5563] underline-offset-2 hover:text-[#044A39] hover:underline"
+                      >
+                        {ball.bowler}
+                      </button>{" "}
+                      to{" "}
+                      <button
+                        type="button"
+                        onClick={() => onSelectPlayer(ball.batter)}
+                        className="font-bold text-[#111827] underline-offset-2 hover:text-[#044A39] hover:underline"
+                      >
+                        {ball.batter}
+                      </button>
+                      <span className="mx-1.5 text-[#CBD3DA]" aria-hidden="true">
+                        —
+                      </span>
+                      <span>{ball.commentary}</span>
+                    </p>
+                  </div>
+
+                  {/* Quiet right-aligned score */}
+                  <span className="shrink-0 pt-1 text-[11px] font-semibold text-[#6B7280] tabular-nums">
+                    {ball.score.runs}/{ball.score.wickets}
+                  </span>
+                </li>
+              </Fragment>
+            );
+          })}
         </ul>
       )}
     </section>
