@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { getBallsSince, getMatch, getWsUrl } from "../lib/api";
-import type { BallMessage, Match, SnapshotMessage, SocketStatus } from "../types";
+import { getBallsSince, getChatHistory, getMatch, getWsUrl } from "../lib/api";
+import type { BallMessage, ChatMessage, Match, SnapshotMessage, SocketStatus } from "../types";
 
 const MAX_STORED_BALLS = 150;
 const MAX_BACKOFF_MS = 8000;
@@ -8,6 +8,7 @@ const MAX_BACKOFF_MS = 8000;
 interface UseMatchSocketResult {
   match: Match | null;
   balls: BallMessage[];
+  chatMessages: ChatMessage[];
   status: SocketStatus;
   loading: boolean;
   error: string | null;
@@ -19,6 +20,7 @@ interface UseMatchSocketResult {
 export function useMatchSocket(matchId: string): UseMatchSocketResult {
   const [match, setMatch] = useState<Match | null>(null);
   const [balls, setBalls] = useState<BallMessage[]>([]);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [status, setStatus] = useState<SocketStatus>("connecting");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -27,6 +29,7 @@ export function useMatchSocket(matchId: string): UseMatchSocketResult {
   const [retryTick, setRetryTick] = useState(0);
 
   const ballsMapRef = useRef<Map<number, BallMessage>>(new Map());
+  const chatIdsRef = useRef<Set<string>>(new Set());
   const lastSeqRef = useRef(0);
   const hasConnectedOnceRef = useRef(false);
   const retryAttemptRef = useRef(0);
@@ -38,10 +41,12 @@ export function useMatchSocket(matchId: string): UseMatchSocketResult {
     let socket: WebSocket | null = null;
 
     ballsMapRef.current = new Map();
+    chatIdsRef.current = new Set();
     lastSeqRef.current = 0;
     hasConnectedOnceRef.current = false;
     retryAttemptRef.current = 0;
     setBalls([]);
+    setChatMessages([]);
     setMatch(null);
     setLoading(true);
     setError(null);
@@ -192,6 +197,11 @@ export function useMatchSocket(matchId: string): UseMatchSocketResult {
           if (data?.type === "ball" && typeof data.seq === "number") {
             const isCatchUp = data.seq <= lastSeqRef.current ? false : isReconnect;
             upsertBall(data as BallMessage, isCatchUp);
+          } else if (data?.type === "chat" && data.id) {
+            if (!chatIdsRef.current.has(data.id)) {
+              chatIdsRef.current.add(data.id);
+              setChatMessages((prev) => [...prev.slice(-99), data as ChatMessage]);
+            }
           } else if (data?.type === "snapshot") {
             applySnapshot(data as SnapshotMessage);
           }
@@ -212,18 +222,22 @@ export function useMatchSocket(matchId: string): UseMatchSocketResult {
 
     async function hydrateAndConnect() {
       try {
-        const [{ match: initialMatch }, { balls: initialBalls }] = await Promise.all([
+        const [{ match: initialMatch }, { balls: initialBalls }, chatRes] = await Promise.all([
           getMatch(matchId),
           getBallsSince(matchId, 0),
+          getChatHistory(matchId).catch(() => ({ messages: [] as ChatMessage[] })),
         ]);
         if (disposed) return;
 
         setMatch(initialMatch);
-        // Load latest 30 balls first without duplicate seqs
+        // Load latest 100 balls first without duplicate seqs
         const recent = initialBalls.slice(-100);
         for (const ball of recent) {
           upsertBall(ball, false);
         }
+        const initialChat = chatRes.messages.slice(-100);
+        chatIdsRef.current = new Set(initialChat.map((m) => m.id));
+        setChatMessages(initialChat);
         setLoading(false);
       } catch (err) {
         if (disposed) return;
@@ -267,6 +281,7 @@ export function useMatchSocket(matchId: string): UseMatchSocketResult {
   return {
     match,
     balls,
+    chatMessages,
     status,
     loading,
     error,

@@ -1,4 +1,12 @@
-import type { BallMessage, Match, User } from "../types";
+import type {
+  BallMessage,
+  ChatMessage,
+  LeaderboardRow,
+  Match,
+  Prediction,
+  PredictionBucket,
+  User,
+} from "../types";
 
 const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 
@@ -86,6 +94,52 @@ export function simulateBall(matchId: string, token: string) {
   return request<{ ball: BallMessage }>(
     `/api/matches/${encodeURIComponent(matchId)}/simulate`,
     { method: "POST" },
+    token
+  );
+}
+
+export function getMyPredictions(matchId: string, token: string) {
+  return request<{ predictions: Prediction[] }>(
+    `/api/matches/${encodeURIComponent(matchId)}/predictions`,
+    {},
+    token
+  );
+}
+
+export function submitPrediction(
+  matchId: string,
+  payload: { innings: number; over: number; bucket: PredictionBucket },
+  token: string
+) {
+  return request<{ prediction: Prediction }>(
+    `/api/matches/${encodeURIComponent(matchId)}/predictions`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    },
+    token
+  );
+}
+
+export function getLeaderboard(matchId: string) {
+  return request<{ leaderboard: LeaderboardRow[] }>(
+    `/api/matches/${encodeURIComponent(matchId)}/leaderboard`
+  );
+}
+
+export function getChatHistory(matchId: string) {
+  return request<{ messages: ChatMessage[] }>(
+    `/api/matches/${encodeURIComponent(matchId)}/chat?limit=50`
+  );
+}
+
+export function sendChatMessage(matchId: string, text: string, token: string) {
+  return request<{ message: ChatMessage }>(
+    `/api/matches/${encodeURIComponent(matchId)}/chat`,
+    {
+      method: "POST",
+      body: JSON.stringify({ text }),
+    },
     token
   );
 }

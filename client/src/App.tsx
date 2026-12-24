@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import { MessageSquare, Sparkles, Trophy } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { AuthModal } from "./components/AuthModal";
 import { BallFeed } from "./components/BallFeed";
 import { BottomNav, type AppTab } from "./components/BottomNav";
+import { ChatPanel } from "./components/ChatPanel";
 import { Header } from "./components/Header";
+import { PredictionsPanel } from "./components/PredictionsPanel";
 import { Scoreboard } from "./components/Scoreboard";
 import { useMatchSocket } from "./hooks/useMatchSocket";
 import { getMe, simulateBall } from "./lib/api";
@@ -19,7 +21,7 @@ export default function App() {
   const [simulating, setSimulating] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
-  const { match, balls, status, loading, error, lastSeq, replayedCount, retry } =
+  const { match, balls, chatMessages, status, loading, error, lastSeq, replayedCount, retry } =
     useMatchSocket("demo");
 
   useEffect(() => {
@@ -104,45 +106,30 @@ export default function App() {
             <BallFeed balls={balls} loading={loading} error={error} onRetry={retry} />
           </div>
 
-          {/* Side Panel for Predict / Chat / Ask AI (wired up on Days 3 & 4) */}
+          {/* Side Panel: Predict / Leaderboard / Chat / Ask AI */}
           <aside
             className={`space-y-4 ${
               activeTab !== "live" ? "block" : "hidden"
             } md:col-span-5 md:block`}
           >
             {(activeTab === "predict" || activeTab === "live") && (
-              <section
-                aria-label="Predictions"
-                className="rounded-2xl border border-slate-800/90 bg-[#0f1624]/85 p-4"
-              >
-                <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                  <Trophy className="h-4 w-4 text-amber-400" aria-hidden="true" />
-                  Over Predictions & Leaderboard
-                </div>
-                <p className="mt-2 text-xs leading-relaxed text-slate-400">
-                  Predict runs (<span className="text-slate-200">0-5</span>,{" "}
-                  <span className="text-slate-200">6-10</span>,{" "}
-                  <span className="text-slate-200">11+</span>) before each over starts. Exact
-                  guess = <strong className="text-emerald-400">10 pts</strong>, adjacent ={" "}
-                  <strong className="text-sky-400">3 pts</strong>. Coming in Day 3.
-                </p>
-              </section>
+              <PredictionsPanel
+                match={match}
+                lastSeq={lastSeq}
+                user={user}
+                token={token}
+                onRequireAuth={() => setAuthOpen(true)}
+              />
             )}
 
             {(activeTab === "chat" || activeTab === "live") && (
-              <section
-                aria-label="Fan chat"
-                className="rounded-2xl border border-slate-800/90 bg-[#0f1624]/85 p-4"
-              >
-                <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                  <MessageSquare className="h-4 w-4 text-emerald-400" aria-hidden="true" />
-                  Live Fan Chat
-                </div>
-                <p className="mt-2 text-xs leading-relaxed text-slate-400">
-                  Real-time match chat with 5 messages / 10s rate limit and AI moderation (HTTP
-                  422). Coming in Day 3.
-                </p>
-              </section>
+              <ChatPanel
+                matchId="demo"
+                messages={chatMessages}
+                user={user}
+                token={token}
+                onRequireAuth={() => setAuthOpen(true)}
+              />
             )}
 
             {(activeTab === "ask" || activeTab === "live") && (

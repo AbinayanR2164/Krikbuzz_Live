@@ -80,3 +80,39 @@ export interface SnapshotMessage {
 }
 
 export type SocketStatus = "connecting" | "live" | "reconnecting" | "synced" | "offline";
+
+export type PredictionBucket = "0-5" | "6-10" | "11+";
+
+export interface Prediction {
+  id: string;
+  userId: string;
+  matchId: string;
+  innings: number;
+  over: number;
+  bucket: PredictionBucket;
+  status: "pending" | "scored";
+  actualRuns: number | null;
+  actualBucket: PredictionBucket | null;
+  pointsAwarded: number;
+  createdAt: string;
+}
+
+export interface LeaderboardRow {
+  rank: number;
+  userId: string;
+  name: string;
+  points: number;
+  predictions: number;
+  exactHits: number;
+}
+
+export interface ChatMessage {
+  type: "chat";
+  id: string;
+  matchId: string;
+  userId: string;
+  userName: string;
+  userRole: UserRole;
+  text: string;
+  createdAt: string;
+}
