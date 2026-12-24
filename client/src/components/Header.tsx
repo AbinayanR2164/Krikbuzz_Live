@@ -1,4 +1,4 @@
-import { LogIn, LogOut, RefreshCw, Shield, User as UserIcon, WifiOff } from "lucide-react";
+import { LogIn, LogOut, Menu, RefreshCw, Shield, User as UserIcon, WifiOff } from "lucide-react";
 import type { SocketStatus, User } from "../types";
 
 interface HeaderProps {
@@ -6,6 +6,7 @@ interface HeaderProps {
   user: User | null;
   onOpenAuth: () => void;
   onLogout: () => void;
+  onOpenMenu: () => void;
 }
 
 const STATUS_META: Record<SocketStatus, { label: string; text: string; bg: string; dot: string }> = {
@@ -41,13 +42,22 @@ const STATUS_META: Record<SocketStatus, { label: string; text: string; bg: strin
   },
 };
 
-export function Header({ status, user, onOpenAuth, onLogout }: HeaderProps) {
+export function Header({ status, user, onOpenAuth, onLogout, onOpenMenu }: HeaderProps) {
   const meta = STATUS_META[status];
 
   return (
     <header className="sticky top-0 z-30 bg-[#044A39] text-white shadow-sm">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={onOpenMenu}
+            aria-label="Open profile and navigation menu"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-white transition hover:bg-white/20"
+          >
+            <Menu className="h-4 w-4" aria-hidden="true" />
+          </button>
+
           <div className="flex items-center gap-2">
             <span
               className="flex h-7 w-7 items-center justify-center rounded-md bg-white text-[#044A39]"

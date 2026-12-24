@@ -4,6 +4,7 @@ import { Loader2, Play } from "lucide-react";
 import type { BallMessage, Match } from "../types";
 import { useTilt3D } from "../hooks/useTilt3D";
 import { useReducedMotion } from "../hooks/useReducedMotion";
+import { TeamFlag } from "./TeamFlag";
 
 interface ScoreboardProps {
   match: Match | null;
@@ -14,6 +15,7 @@ interface ScoreboardProps {
   isAdmin: boolean;
   simulating: boolean;
   onSimulate: () => void;
+  onSelectPlayer: (name: string) => void;
 }
 
 function getBallPillStyle(eventType: string) {
@@ -49,6 +51,7 @@ export function Scoreboard({
   isAdmin,
   simulating,
   onSimulate,
+  onSelectPlayer,
 }: ScoreboardProps) {
   const tiltRef = useTilt3D<HTMLElement>(2.0);
   const scoreNumRef = useRef<HTMLHeadingElement | null>(null);
@@ -101,19 +104,35 @@ export function Scoreboard({
       aria-label="Live scoreboard"
       className="rounded-2xl border border-[#E3E8EC] bg-white p-5 shadow-xs sm:p-6"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-[#6B7280]">
-          <span className="font-bold text-[#111827]">
-            {match.teamA} vs {match.teamB}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E3E8EC] pb-3.5">
+        {/* Clean Flag VS Match Header (like broadcast match cards) */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex items-center gap-2">
+            <TeamFlag code={match.teamA} size="md" />
+            <span
+              className={`font-display text-xl font-extrabold tracking-wide ${
+                match.battingTeam === match.teamA ? "text-[#111827]" : "text-[#6B7280]"
+              }`}
+            >
+              {match.teamA}
+            </span>
+          </div>
+          <span className="rounded-full bg-[#F4F6F8] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">
+            vs
           </span>
-          <span aria-hidden="true" className="text-[#CBD3DA]">
-            /
+          <div className="flex items-center gap-2">
+            <TeamFlag code={match.teamB} size="md" />
+            <span
+              className={`font-display text-xl font-extrabold tracking-wide ${
+                match.battingTeam === match.teamB ? "text-[#111827]" : "text-[#6B7280]"
+              }`}
+            >
+              {match.teamB}
+            </span>
+          </div>
+          <span className="hidden text-xs font-medium text-[#6B7280] sm:inline">
+            · Innings {match.innings} of 2 · {match.oversLimit} overs
           </span>
-          <span>Innings {match.innings} of 2</span>
-          <span aria-hidden="true" className="text-[#CBD3DA]">
-            /
-          </span>
-          <span className="tabular-nums">{match.oversLimit} overs</span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -143,19 +162,22 @@ export function Scoreboard({
 
       <div className="mt-5 flex flex-wrap items-end justify-between gap-6">
         <div aria-live="polite" aria-atomic="true">
-          <div className="flex items-baseline gap-3">
-            <span className="font-display text-3xl font-bold tracking-wide text-[#044A39] sm:text-4xl">
-              {match.battingTeam}
-            </span>
-            <h1
-              ref={scoreNumRef}
-              className="font-display text-6xl font-extrabold leading-none tracking-tight text-[#111827] tabular-nums sm:text-7xl will-change-transform"
-            >
-              {match.runs}/{match.wickets}
-            </h1>
-            <span className="font-display text-2xl font-semibold text-[#6B7280] tabular-nums">
-              ({match.overs})
-            </span>
+          <div className="flex items-center gap-3">
+            <TeamFlag code={match.battingTeam} size="lg" />
+            <div className="flex items-baseline gap-2.5">
+              <span className="font-display text-3xl font-bold tracking-wide text-[#044A39] sm:text-4xl">
+                {match.battingTeam}
+              </span>
+              <h1
+                ref={scoreNumRef}
+                className="font-display text-6xl font-extrabold leading-none tracking-tight text-[#111827] tabular-nums sm:text-7xl will-change-transform"
+              >
+                {match.runs}/{match.wickets}
+              </h1>
+              <span className="font-display text-2xl font-semibold text-[#6B7280] tabular-nums">
+                ({match.overs})
+              </span>
+            </div>
           </div>
 
           {isChasing && runsNeeded !== null ? (
@@ -210,7 +232,31 @@ export function Scoreboard({
         </div>
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E3E8EC] pt-4">
+      {/* Active Players (clickable for details modal) */}
+      {recentBalls[0] && (
+        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#E3E8EC] pt-3.5 text-xs">
+          <span className="font-semibold text-[#6B7280]">On crease</span>
+          <button
+            type="button"
+            onClick={() => onSelectPlayer(recentBalls[0].batter)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#E3E8EC] bg-[#F4F6F8] px-3 py-1 font-semibold text-[#111827] transition hover:border-[#007A5A] hover:bg-[#E6F4EF] hover:text-[#044A39]"
+          >
+            <TeamFlag code={match.battingTeam} size="sm" className="!h-3 !w-4.5" />
+            {recentBalls[0].batter}
+          </button>
+          <span className="font-semibold text-[#6B7280]">Bowling</span>
+          <button
+            type="button"
+            onClick={() => onSelectPlayer(recentBalls[0].bowler)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#E3E8EC] bg-[#F4F6F8] px-3 py-1 font-semibold text-[#111827] transition hover:border-[#007A5A] hover:bg-[#E6F4EF] hover:text-[#044A39]"
+          >
+            <TeamFlag code={match.bowlingTeam} size="sm" className="!h-3 !w-4.5" />
+            {recentBalls[0].bowler}
+          </button>
+        </div>
+      )}
+
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E3E8EC] pt-3.5">
         <div className="flex flex-wrap items-center gap-2">
           <span className="mr-1 text-xs font-semibold text-[#6B7280]">Last 6</span>
           {last6.length === 0 ? (

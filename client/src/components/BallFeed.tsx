@@ -6,6 +6,7 @@ interface BallFeedProps {
   loading: boolean;
   error: string | null;
   onRetry: () => void;
+  onSelectPlayer: (name: string) => void;
 }
 
 function getBadgeClasses(eventType: string) {
@@ -32,7 +33,7 @@ function getBadgeLabel(eventType: string) {
   return eventType;
 }
 
-export function BallFeed({ balls, loading, error, onRetry }: BallFeedProps) {
+export function BallFeed({ balls, loading, error, onRetry, onSelectPlayer }: BallFeedProps) {
   return (
     <section
       aria-label="Ball by ball commentary"
@@ -110,8 +111,21 @@ export function BallFeed({ balls, loading, error, onRetry }: BallFeedProps) {
               <div className="min-w-0 flex-1 pt-0.5">
                 <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
                   <span className="font-medium text-[#6B7280]">
-                    {ball.bowler} to{" "}
-                    <span className="font-semibold text-[#111827]">{ball.batter}</span>
+                    <button
+                      type="button"
+                      onClick={() => onSelectPlayer(ball.bowler)}
+                      className="font-medium text-[#4B5563] underline-offset-2 hover:text-[#044A39] hover:underline"
+                    >
+                      {ball.bowler}
+                    </button>{" "}
+                    to{" "}
+                    <button
+                      type="button"
+                      onClick={() => onSelectPlayer(ball.batter)}
+                      className="font-semibold text-[#111827] underline-offset-2 hover:text-[#044A39] hover:underline"
+                    >
+                      {ball.batter}
+                    </button>
                   </span>
                   <span className="text-[11px] text-[#6B7280] tabular-nums">
                     {ball.score.runs}/{ball.score.wickets} · #{ball.seq}

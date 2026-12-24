@@ -7,7 +7,9 @@ import { ChatPanel } from "./components/ChatPanel";
 import { EventBurst } from "./components/EventBurst";
 import { Header } from "./components/Header";
 import { IntroSplash } from "./components/IntroSplash";
+import { PlayerModal } from "./components/PlayerModal";
 import { PredictionsPanel } from "./components/PredictionsPanel";
+import { ProfileDrawer } from "./components/ProfileDrawer";
 import { Scoreboard } from "./components/Scoreboard";
 import { WagonWheelSection } from "./components/WagonWheelSection";
 import { useMatchSocket } from "./hooks/useMatchSocket";
@@ -21,6 +23,8 @@ export default function App() {
   const [token, setToken] = useState<string | null>(() => localStorage.getItem(TOKEN_KEY));
   const [user, setUser] = useState<User | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [selectedPlayer, setSelectedPlayer] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<AppTab>("live");
   const [simulating, setSimulating] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -120,6 +124,7 @@ export default function App() {
         user={user}
         onOpenAuth={() => setAuthOpen(true)}
         onLogout={handleLogout}
+        onOpenMenu={() => setDrawerOpen(true)}
       />
 
       <main className="mx-auto max-w-6xl space-y-5 px-4 py-5 sm:px-6 sm:py-6">
@@ -132,13 +137,20 @@ export default function App() {
           isAdmin={user?.role === "admin"}
           simulating={simulating}
           onSimulate={handleSimulate}
+          onSelectPlayer={setSelectedPlayer}
         />
 
         <div className="grid gap-5 md:grid-cols-12">
           {/* Primary Feed + Wagon Wheel */}
           <div className={`${activeTab === "live" ? "block" : "hidden"} space-y-5 md:col-span-7 md:block`}>
             <WagonWheelSection balls={balls} />
-            <BallFeed balls={balls} loading={loading} error={error} onRetry={retry} />
+            <BallFeed
+              balls={balls}
+              loading={loading}
+              error={error}
+              onRetry={retry}
+              onSelectPlayer={setSelectedPlayer}
+            />
           </div>
 
           {/* Side Panel: Predict / Leaderboard / Chat / Ask AI */}
@@ -180,6 +192,22 @@ export default function App() {
         open={authOpen}
         onClose={() => setAuthOpen(false)}
         onSuccess={handleAuthSuccess}
+      />
+
+      <ProfileDrawer
+        open={drawerOpen}
+        user={user}
+        onClose={() => setDrawerOpen(false)}
+        onNavigate={setActiveTab}
+        onOpenAuth={() => setAuthOpen(true)}
+        onLogout={handleLogout}
+        onReplayIntro={() => setShowSplash(true)}
+      />
+
+      <PlayerModal
+        playerName={selectedPlayer}
+        balls={balls}
+        onClose={() => setSelectedPlayer(null)}
       />
 
       {toast && (
