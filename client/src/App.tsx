@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Sparkles } from "lucide-react";
+import { AskAiPanel } from "./components/AskAiPanel";
 import { AuthModal } from "./components/AuthModal";
 import { BallFeed } from "./components/BallFeed";
 import { BottomNav, type AppTab } from "./components/BottomNav";
@@ -21,8 +21,18 @@ export default function App() {
   const [simulating, setSimulating] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
-  const { match, balls, chatMessages, status, loading, error, lastSeq, replayedCount, retry } =
-    useMatchSocket("demo");
+  const {
+    match,
+    balls,
+    chatMessages,
+    summaries,
+    status,
+    loading,
+    error,
+    lastSeq,
+    replayedCount,
+    retry,
+  } = useMatchSocket("demo");
 
   useEffect(() => {
     if (!token) {
@@ -133,19 +143,7 @@ export default function App() {
             )}
 
             {(activeTab === "ask" || activeTab === "live") && (
-              <section
-                aria-label="Ask the match AI"
-                className="rounded-2xl border border-slate-800/90 bg-[#0f1624]/85 p-4"
-              >
-                <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                  <Sparkles className="h-4 w-4 text-sky-400" aria-hidden="true" />
-                  Ask the Match (AI)
-                </div>
-                <p className="mt-2 text-xs leading-relaxed text-slate-400">
-                  Ask grounded questions from stored match data — plus 1-line AI commentary on
-                  every ball. Coming in Day 4.
-                </p>
-              </section>
+              <AskAiPanel matchId="demo" summaries={summaries} />
             )}
           </aside>
         </div>

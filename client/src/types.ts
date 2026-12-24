@@ -116,3 +116,11 @@ export interface ChatMessage {
   text: string;
   createdAt: string;
 }
+
+export interface InningsSummary {
+  id: string;
+  matchId: string;
+  innings: number;
+  highlights: string[];
+  createdAt: string;
+}

@@ -72,8 +72,26 @@ function attachWebSocketHub(httpServer) {
     }
   });
 
-  // Broadcast realtime chat messages (wired up on Day 3)
+  // Broadcast realtime chat messages
   matchEvents.on("chat", (payload) => {
+    const clients = rooms.get(payload.matchId);
+    if (!clients) return;
+    for (const ws of clients) {
+      safeSend(ws, payload);
+    }
+  });
+
+  // Broadcast async AI commentary upgrades (non-blocking)
+  matchEvents.on("commentary", (payload) => {
+    const clients = rooms.get(payload.matchId);
+    if (!clients) return;
+    for (const ws of clients) {
+      safeSend(ws, payload);
+    }
+  });
+
+  // Broadcast G2 innings summaries (3 highlights)
+  matchEvents.on("summary", (payload) => {
     const clients = rooms.get(payload.matchId);
     if (!clients) return;
     for (const ws of clients) {

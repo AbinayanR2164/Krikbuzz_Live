@@ -2,6 +2,10 @@ const prisma = require("../config/db");
 const config = require("../config/env");
 const matchEvents = require("../config/events");
 const {
+  generateAiBallCommentary,
+  generateInningsSummary,
+} = require("../services/ai");
+const {
   pickWeightedEvent,
   getPlayers,
   formatOvers,
@@ -197,6 +201,64 @@ async function simulateOneBall(matchId = "demo") {
   };
 
   matchEvents.emit("ball", payload);
+
+  // Fire-and-forget AI commentary enhancement (NEVER blocks the live feed!)
+  if (config.llmApiKey && !config.llmApiKey.startsWith("your_")) {
+    generateAiBallCommentary(payload)
+      .then(async (aiLine) => {
+        if (!aiLine) return;
+        await prisma.ball.update({
+          where: { id: result.ball.id },
+          data: { commentary: aiLine },
+        });
+        matchEvents.emit("commentary", {
+          type: "commentary",
+          matchId: payload.matchId,
+          seq: payload.seq,
+          commentary: aiLine,
+        });
+      })
+      .catch(() => {
+        // Keep fallback commentary on any AI failure or rate limit
+      });
+  }
+
+  // G2: Fire-and-forget AI innings summary (3 highlights) when an innings ends
+  if (result.inningsEnded) {
+    const finishedInnings = result.ball.innings;
+    prisma.ball
+      .findMany({
+        where: { matchId: payload.matchId, innings: finishedInnings },
+        orderBy: { seq: "asc" },
+        take: 180,
+      })
+      .then(async (inningsBalls) => {
+        const highlights = await generateInningsSummary(
+          { ...result.match, battingTeam: payload.matchState ? result.match.bowlingTeam : result.match.battingTeam },
+          finishedInnings,
+          inningsBalls
+        );
+        const savedSummary = await prisma.inningsSummary.create({
+          data: {
+            matchId: payload.matchId,
+            innings: finishedInnings,
+            highlights,
+          },
+        });
+        matchEvents.emit("summary", {
+          type: "summary",
+          id: savedSummary.id,
+          matchId: payload.matchId,
+          innings: finishedInnings,
+          highlights,
+          createdAt: savedSummary.createdAt,
+        });
+      })
+      .catch((err) => {
+        console.error("[Summary] Error creating innings summary:", err.message);
+      });
+  }
+
   return payload;
 }
 

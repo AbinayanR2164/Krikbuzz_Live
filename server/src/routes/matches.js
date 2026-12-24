@@ -5,6 +5,7 @@ const matchEvents = require("../config/events");
 const { requireAuth, requireRole } = require("../middleware/auth");
 const { createRateLimiter } = require("../middleware/rateLimit");
 const { moderateMessage } = require("../services/moderation");
+const { askTheMatch } = require("../services/ai");
 const { formatOvers, calcRunRate } = require("../utils/cricket");
 const { simulateOneBall } = require("../simulator/ballSimulator");
 
@@ -19,6 +20,10 @@ const predictionSchema = z.object({
 
 const chatSchema = z.object({
   text: z.string().trim().min(1, "Message cannot be empty").max(300, "Message too long (max 300 chars)"),
+});
+
+const askSchema = z.object({
+  question: z.string().trim().min(2, "Question is too short").max(300, "Question too long (max 300 chars)"),
 });
 
 function serializeMatch(match) {
@@ -362,6 +367,53 @@ router.post("/:id/chat", requireAuth, async (req, res, next) => {
 
     matchEvents.emit("chat", payload);
     return res.status(201).json({ message: payload });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// POST /api/matches/:id/ask { question } -> { answer }
+router.post("/:id/ask", async (req, res, next) => {
+  try {
+    const parsed = askSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        error: parsed.error.issues[0]?.message || "Invalid question",
+      });
+    }
+
+    const matchId = req.params.id;
+    const match = await prisma.match.findUnique({ where: { id: matchId } });
+    if (!match) {
+      return res.status(404).json({ error: "Match not found" });
+    }
+
+    const balls = await prisma.ball.findMany({
+      where: { matchId },
+      orderBy: { seq: "asc" },
+      take: 500,
+    });
+
+    const result = await askTheMatch(parsed.data.question, match, balls);
+    return res.json({
+      answer: result.answer,
+      grounded: result.grounded,
+      source: result.source,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// GET /api/matches/:id/summaries (G2 innings summaries)
+router.get("/:id/summaries", async (req, res, next) => {
+  try {
+    const summaries = await prisma.inningsSummary.findMany({
+      where: { matchId: req.params.id },
+      orderBy: { createdAt: "desc" },
+      take: 6,
+    });
+    return res.json({ summaries });
   } catch (err) {
     return next(err);
   }

@@ -1,6 +1,7 @@
 import type {
   BallMessage,
   ChatMessage,
+  InningsSummary,
   LeaderboardRow,
   Match,
   Prediction,
@@ -141,5 +142,21 @@ export function sendChatMessage(matchId: string, text: string, token: string) {
       body: JSON.stringify({ text }),
     },
     token
+  );
+}
+
+export function askTheMatch(matchId: string, question: string) {
+  return request<{ answer: string; grounded: boolean; source: string }>(
+    `/api/matches/${encodeURIComponent(matchId)}/ask`,
+    {
+      method: "POST",
+      body: JSON.stringify({ question }),
+    }
+  );
+}
+
+export function getSummaries(matchId: string) {
+  return request<{ summaries: InningsSummary[] }>(
+    `/api/matches/${encodeURIComponent(matchId)}/summaries`
   );
 }

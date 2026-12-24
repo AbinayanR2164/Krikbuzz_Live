@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { getBallsSince, getChatHistory, getMatch, getWsUrl } from "../lib/api";
-import type { BallMessage, ChatMessage, Match, SnapshotMessage, SocketStatus } from "../types";
+import { getBallsSince, getChatHistory, getMatch, getSummaries, getWsUrl } from "../lib/api";
+import type {
+  BallMessage,
+  ChatMessage,
+  InningsSummary,
+  Match,
+  SnapshotMessage,
+  SocketStatus,
+} from "../types";
 
 const MAX_STORED_BALLS = 150;
 const MAX_BACKOFF_MS = 8000;
@@ -9,6 +16,7 @@ interface UseMatchSocketResult {
   match: Match | null;
   balls: BallMessage[];
   chatMessages: ChatMessage[];
+  summaries: InningsSummary[];
   status: SocketStatus;
   loading: boolean;
   error: string | null;
@@ -21,6 +29,7 @@ export function useMatchSocket(matchId: string): UseMatchSocketResult {
   const [match, setMatch] = useState<Match | null>(null);
   const [balls, setBalls] = useState<BallMessage[]>([]);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  const [summaries, setSummaries] = useState<InningsSummary[]>([]);
   const [status, setStatus] = useState<SocketStatus>("connecting");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -202,6 +211,18 @@ export function useMatchSocket(matchId: string): UseMatchSocketResult {
               chatIdsRef.current.add(data.id);
               setChatMessages((prev) => [...prev.slice(-99), data as ChatMessage]);
             }
+          } else if (data?.type === "commentary" && typeof data.seq === "number") {
+            const existing = ballsMapRef.current.get(data.seq);
+            if (existing && typeof data.commentary === "string") {
+              ballsMapRef.current.set(data.seq, { ...existing, commentary: data.commentary });
+              setBalls((prev) =>
+                prev.map((b) =>
+                  b.seq === data.seq ? { ...b, commentary: data.commentary } : b
+                )
+              );
+            }
+          } else if (data?.type === "summary" && Array.isArray(data.highlights)) {
+            setSummaries((prev) => [data as InningsSummary, ...prev.slice(0, 5)]);
           } else if (data?.type === "snapshot") {
             applySnapshot(data as SnapshotMessage);
           }
@@ -222,11 +243,13 @@ export function useMatchSocket(matchId: string): UseMatchSocketResult {
 
     async function hydrateAndConnect() {
       try {
-        const [{ match: initialMatch }, { balls: initialBalls }, chatRes] = await Promise.all([
-          getMatch(matchId),
-          getBallsSince(matchId, 0),
-          getChatHistory(matchId).catch(() => ({ messages: [] as ChatMessage[] })),
-        ]);
+        const [{ match: initialMatch }, { balls: initialBalls }, chatRes, summaryRes] =
+          await Promise.all([
+            getMatch(matchId),
+            getBallsSince(matchId, 0),
+            getChatHistory(matchId).catch(() => ({ messages: [] as ChatMessage[] })),
+            getSummaries(matchId).catch(() => ({ summaries: [] as InningsSummary[] })),
+          ]);
         if (disposed) return;
 
         setMatch(initialMatch);
@@ -238,6 +261,7 @@ export function useMatchSocket(matchId: string): UseMatchSocketResult {
         const initialChat = chatRes.messages.slice(-100);
         chatIdsRef.current = new Set(initialChat.map((m) => m.id));
         setChatMessages(initialChat);
+        setSummaries(summaryRes.summaries || []);
         setLoading(false);
       } catch (err) {
         if (disposed) return;
@@ -282,6 +306,7 @@ export function useMatchSocket(matchId: string): UseMatchSocketResult {
     match,
     balls,
     chatMessages,
+    summaries,
     status,
     loading,
     error,
