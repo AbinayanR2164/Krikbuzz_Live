@@ -91,17 +91,25 @@ router.get("/:id/balls", async (req, res, next) => {
       return res.status(404).json({ error: "Match not found" });
     }
 
-    const balls = await prisma.ball.findMany({
-      where: {
-        matchId,
-        ...(hasSince ? { seq: { gt: since } } : {}),
-      },
-      orderBy: { seq: "asc" },
-      take: limit,
-    });
+    const ballsRaw = hasSince
+      ? await prisma.ball.findMany({
+          where: {
+            matchId,
+            seq: { gt: since },
+          },
+          orderBy: { seq: "asc" },
+          take: limit,
+        })
+      : (
+          await prisma.ball.findMany({
+            where: { matchId },
+            orderBy: { seq: "desc" },
+            take: limit,
+          })
+        ).reverse();
 
     return res.json({
-      balls: balls.map((ball) => ({
+      balls: ballsRaw.map((ball) => ({
         id: ball.id,
         type: "ball",
         matchId: ball.matchId,

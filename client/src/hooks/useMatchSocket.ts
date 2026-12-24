@@ -246,7 +246,7 @@ export function useMatchSocket(matchId: string): UseMatchSocketResult {
         const [{ match: initialMatch }, { balls: initialBalls }, chatRes, summaryRes] =
           await Promise.all([
             getMatch(matchId),
-            getBallsSince(matchId, 0),
+            getBallsSince(matchId),
             getChatHistory(matchId).catch(() => ({ messages: [] as ChatMessage[] })),
             getSummaries(matchId).catch(() => ({ summaries: [] as InningsSummary[] })),
           ]);
