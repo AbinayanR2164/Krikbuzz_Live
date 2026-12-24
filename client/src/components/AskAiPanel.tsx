@@ -90,6 +90,8 @@ export function AskAiPanel({ matchId, summaries }: AskAiPanelProps) {
         className="mt-3 flex gap-2"
       >
         <input
+          id="ask-ai-input"
+          name="question"
           type="text"
           value={question}
           onChange={(e) => setQuestion(e.target.value)}

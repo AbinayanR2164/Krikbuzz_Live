@@ -112,7 +112,7 @@ export function WagonWheelSection({ balls }: WagonWheelSectionProps) {
 
   const canvasBody =
     mode === "3d" && canUse3D ? (
-      <WebGLErrorBoundary fallback={<WagonWheel2D shots={shots} />}>
+      <WebGLErrorBoundary fallback={<WagonWheel2D shots={shots} fullscreen={isFullscreen} />}>
         <Suspense
           fallback={
             <div className="flex h-full w-full items-center justify-center rounded-xl bg-[#165136] text-xs font-medium text-white">
@@ -124,7 +124,7 @@ export function WagonWheelSection({ balls }: WagonWheelSectionProps) {
         </Suspense>
       </WebGLErrorBoundary>
     ) : (
-      <WagonWheel2D shots={shots} />
+      <WagonWheel2D shots={shots} fullscreen={isFullscreen} />
     );
 
   return (

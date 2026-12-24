@@ -121,6 +121,8 @@ export function ChatPanel({ matchId, messages, user, token, onRequireAuth }: Cha
 
       <form onSubmit={handleSend} className="mt-3 flex gap-2">
         <input
+          id="fan-chat-input"
+          name="chatMessage"
           type="text"
           value={text}
           onChange={(e) => setText(e.target.value)}

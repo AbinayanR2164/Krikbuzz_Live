@@ -86,6 +86,7 @@ export function useMatchSocket(matchId: string): UseMatchSocketResult {
       setMatch((prev) => {
         if (!prev) return prev;
         if (ball.matchState) {
+          const [ovW, ovB] = (ball.matchState.overs || "0.0").split(".").map((n) => Number(n) || 0);
           return {
             ...prev,
             innings: ball.matchState.innings,
@@ -94,6 +95,7 @@ export function useMatchSocket(matchId: string): UseMatchSocketResult {
             target: ball.matchState.target,
             runs: ball.matchState.runs,
             wickets: ball.matchState.wickets,
+            legalBalls: ovW * 6 + ovB,
             overs: ball.matchState.overs,
             runRate: ball.matchState.runRate,
             lastSeq: Math.max(prev.lastSeq, ball.matchState.lastSeq),

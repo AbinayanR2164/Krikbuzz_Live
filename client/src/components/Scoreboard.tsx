@@ -92,7 +92,9 @@ export function Scoreboard({
   const last6 = recentBalls.slice(0, 6).reverse();
   const isChasing = match.innings === 2 && match.target !== null;
   const runsNeeded = isChasing ? Math.max(0, (match.target || 0) - match.runs) : null;
-  const ballsRemaining = isChasing ? Math.max(0, match.oversLimit * 6 - match.legalBalls) : null;
+  const [ovWhole, ovPart] = (match.overs || "0.0").split(".").map((n) => Number(n) || 0);
+  const currentLegalBalls = ovWhole * 6 + ovPart;
+  const ballsRemaining = isChasing ? Math.max(0, match.oversLimit * 6 - currentLegalBalls) : null;
   const chaseProgress =
     isChasing && match.target ? Math.min(100, Math.round((match.runs / match.target) * 100)) : 0;
   const requiredRate =

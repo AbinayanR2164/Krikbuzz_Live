@@ -2,9 +2,10 @@ import type { ShotVector } from "../lib/shotMap";
 
 interface WagonWheel2DProps {
   shots: ShotVector[];
+  fullscreen?: boolean;
 }
 
-export function WagonWheel2D({ shots }: WagonWheel2DProps) {
+export function WagonWheel2D({ shots, fullscreen = false }: WagonWheel2DProps) {
   const cx = 160;
   const cy = 140;
   const radius = 112;
@@ -13,7 +14,7 @@ export function WagonWheel2D({ shots }: WagonWheel2DProps) {
     <div className="flex h-full w-full items-center justify-center rounded-xl bg-[#165136] p-2">
       <svg
         viewBox="0 0 320 280"
-        className="h-full w-full max-w-[360px]"
+        className={`h-full w-full ${fullscreen ? "max-w-[780px]" : "max-w-[360px]"}`}
         role="img"
         aria-label={`2D Wagon Wheel showing ${shots.length} recent deliveries`}
       >
