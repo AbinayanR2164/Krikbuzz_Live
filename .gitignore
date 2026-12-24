@@ -24,3 +24,6 @@ Thumbs.db
 .idea/
 
 *.tsbuildinfo
+
+# Local agent skills
+.agents/

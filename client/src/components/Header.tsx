@@ -1,4 +1,4 @@
-import { LogIn, LogOut, Radio, RefreshCw, Shield, User as UserIcon, WifiOff } from "lucide-react";
+import { LogIn, LogOut, RefreshCw, Shield, User as UserIcon, WifiOff } from "lucide-react";
 import type { SocketStatus, User } from "../types";
 
 interface HeaderProps {
@@ -8,31 +8,36 @@ interface HeaderProps {
   onLogout: () => void;
 }
 
-const STATUS_META: Record<SocketStatus, { label: string; classes: string; dot: string }> = {
+const STATUS_META: Record<SocketStatus, { label: string; text: string; bg: string; dot: string }> = {
   connecting: {
     label: "Connecting",
-    classes: "border-slate-700 bg-slate-800/70 text-slate-300",
-    dot: "bg-slate-400 animate-pulse",
+    text: "text-[#9BB0A5]",
+    bg: "bg-[#18201D]",
+    dot: "bg-[#9BB0A5] animate-live-dot",
   },
   live: {
     label: "Live",
-    classes: "border-emerald-500/40 bg-emerald-500/15 text-emerald-300",
-    dot: "bg-emerald-400 animate-pulse",
+    text: "text-[#19C37D]",
+    bg: "bg-[#19C37D]/12",
+    dot: "bg-[#19C37D] animate-live-dot",
   },
   reconnecting: {
     label: "Reconnecting",
-    classes: "border-amber-500/40 bg-amber-500/15 text-amber-300",
-    dot: "bg-amber-400 animate-ping",
+    text: "text-[#F59E0B]",
+    bg: "bg-[#F59E0B]/12",
+    dot: "bg-[#F59E0B]",
   },
   synced: {
     label: "Synced",
-    classes: "border-sky-500/40 bg-sky-500/15 text-sky-300",
-    dot: "bg-sky-400",
+    text: "text-[#38BDF8]",
+    bg: "bg-[#38BDF8]/12",
+    dot: "bg-[#38BDF8]",
   },
   offline: {
     label: "Offline",
-    classes: "border-rose-500/40 bg-rose-500/15 text-rose-300",
-    dot: "bg-rose-400",
+    text: "text-[#F04438]",
+    bg: "bg-[#F04438]/12",
+    dot: "bg-[#F04438]",
   },
 };
 
@@ -40,21 +45,28 @@ export function Header({ status, user, onOpenAuth, onLogout }: HeaderProps) {
   const meta = STATUS_META[status];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#090d16]/90 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-500/40">
-            <Radio className="h-4 w-4 text-emerald-400" aria-hidden="true" />
-          </div>
-          <div>
-            <span className="text-base font-bold tracking-tight text-white">
-              Krikbuzz <span className="text-emerald-400">Live</span>
+    <header className="sticky top-0 z-30 border-b border-[var(--line-subtle)] bg-[#0B0F0E]/92 backdrop-blur-md">
+      <div className="mx-auto flex h-15 max-w-6xl items-center justify-between px-4 sm:px-6">
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
+            <span
+              className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#19C37D] text-[#0B0F0E]"
+              aria-hidden="true"
+            >
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
+                <path d="M5 19L19 5" />
+                <circle cx="17" cy="17" r="3" fill="currentColor" stroke="none" />
+              </svg>
+            </span>
+            <span className="font-display text-2xl font-bold tracking-tight text-[#F2F7F4]">
+              Krikbuzz <span className="text-[#19C37D]">Live</span>
             </span>
           </div>
+
           <span
             role="status"
             aria-live="polite"
-            className={`ml-1 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-wide uppercase ${meta.classes}`}
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider ${meta.bg} ${meta.text}`}
           >
             {status === "reconnecting" ? (
               <RefreshCw className="h-3 w-3 animate-spin" aria-hidden="true" />
@@ -70,14 +82,14 @@ export function Header({ status, user, onOpenAuth, onLogout }: HeaderProps) {
         <div className="flex items-center gap-2">
           {user ? (
             <>
-              <div className="hidden items-center gap-1.5 rounded-full border border-slate-700/80 bg-slate-800/70 px-3 py-1 text-xs text-slate-200 sm:flex">
+              <div className="hidden items-center gap-2 rounded-full bg-[#18201D] px-3 py-1.5 text-xs text-[#F2F7F4] sm:flex">
                 {user.role === "admin" ? (
-                  <Shield className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
+                  <Shield className="h-3.5 w-3.5 text-[#F59E0B]" aria-hidden="true" />
                 ) : (
-                  <UserIcon className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+                  <UserIcon className="h-3.5 w-3.5 text-[#19C37D]" aria-hidden="true" />
                 )}
-                <span className="max-w-[120px] truncate font-medium">{user.name}</span>
-                <span className="rounded bg-slate-700 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-slate-300">
+                <span className="max-w-[120px] truncate font-semibold">{user.name}</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#9BB0A5]">
                   {user.role}
                 </span>
               </div>
@@ -85,17 +97,17 @@ export function Header({ status, user, onOpenAuth, onLogout }: HeaderProps) {
                 type="button"
                 onClick={onLogout}
                 aria-label="Log out"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-[#121816] px-3 py-1.5 text-xs font-semibold text-[#F2F7F4] transition hover:bg-[#18201D]"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Logout</span>
+                <span className="hidden sm:inline">Log out</span>
               </button>
             </>
           ) : (
             <button
               type="button"
               onClick={onOpenAuth}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-300"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#19C37D] px-4 py-1.5 text-xs font-bold text-[#0B0F0E] transition hover:bg-[#22d68d]"
             >
               <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
               Sign in

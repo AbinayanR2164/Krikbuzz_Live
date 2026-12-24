@@ -60,37 +60,35 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/75 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#070A09]/80 p-0 backdrop-blur-sm sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
     >
-      <div className="w-full max-w-md rounded-t-2xl border border-slate-800 bg-[#0f1624] p-5 shadow-2xl sm:rounded-2xl">
+      <div className="w-full max-w-md rounded-t-2xl border border-[var(--line-strong)] bg-[#121816] p-6 sm:rounded-2xl">
         <div className="flex items-center justify-between">
-          <h2 id="auth-modal-title" className="text-lg font-bold text-white">
-            {mode === "login" ? "Welcome back" : "Join Krikbuzz Live"}
+          <h2 id="auth-modal-title" className="font-display text-2xl font-bold text-[#F2F7F4]">
+            {mode === "login" ? "Sign in" : "Create account"}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close sign in dialog"
-            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-400"
+            className="rounded-full p-1.5 text-[#9BB0A5] transition hover:bg-[#18201D] hover:text-[#F2F7F4]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="mt-4 grid grid-cols-2 rounded-lg border border-slate-800 bg-slate-900/70 p-1 text-xs font-semibold">
+        <div className="mt-4 grid grid-cols-2 rounded-full bg-[#18201D] p-1 text-xs font-bold">
           <button
             type="button"
             onClick={() => {
               setMode("login");
               setError(null);
             }}
-            className={`rounded-md py-1.5 transition ${
-              mode === "login"
-                ? "bg-emerald-500 text-slate-950"
-                : "text-slate-400 hover:text-slate-200"
+            className={`rounded-full py-1.5 transition ${
+              mode === "login" ? "bg-[#19C37D] text-[#0B0F0E]" : "text-[#9BB0A5] hover:text-[#F2F7F4]"
             }`}
           >
             Log in
@@ -101,10 +99,10 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
               setMode("signup");
               setError(null);
             }}
-            className={`rounded-md py-1.5 transition ${
+            className={`rounded-full py-1.5 transition ${
               mode === "signup"
-                ? "bg-emerald-500 text-slate-950"
-                : "text-slate-400 hover:text-slate-200"
+                ? "bg-[#19C37D] text-[#0B0F0E]"
+                : "text-[#9BB0A5] hover:text-[#F2F7F4]"
             }`}
           >
             Sign up
@@ -114,7 +112,7 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
         <form onSubmit={handleSubmit} className="mt-4 space-y-3">
           {mode === "signup" && (
             <div>
-              <label htmlFor="auth-name" className="mb-1 block text-xs font-medium text-slate-300">
+              <label htmlFor="auth-name" className="mb-1 block text-xs font-medium text-[#9BB0A5]">
                 Full name
               </label>
               <input
@@ -124,13 +122,13 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Virat Fan"
-                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                className="w-full rounded-xl border border-[var(--line-subtle)] bg-[#18201D] px-3.5 py-2.5 text-sm text-[#F2F7F4] placeholder-[#6C8076] focus:border-[#19C37D] focus:outline-none"
               />
             </div>
           )}
 
           <div>
-            <label htmlFor="auth-email" className="mb-1 block text-xs font-medium text-slate-300">
+            <label htmlFor="auth-email" className="mb-1 block text-xs font-medium text-[#9BB0A5]">
               Email
             </label>
             <input
@@ -140,12 +138,12 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+              className="w-full rounded-xl border border-[var(--line-subtle)] bg-[#18201D] px-3.5 py-2.5 text-sm text-[#F2F7F4] placeholder-[#6C8076] focus:border-[#19C37D] focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor="auth-password" className="mb-1 block text-xs font-medium text-slate-300">
+            <label htmlFor="auth-password" className="mb-1 block text-xs font-medium text-[#9BB0A5]">
               Password
             </label>
             <input
@@ -156,12 +154,15 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+              className="w-full rounded-xl border border-[var(--line-subtle)] bg-[#18201D] px-3.5 py-2.5 text-sm text-[#F2F7F4] placeholder-[#6C8076] focus:border-[#19C37D] focus:outline-none"
             />
           </div>
 
           {error && (
-            <p role="alert" className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+            <p
+              role="alert"
+              className="rounded-xl bg-[#F04438]/12 px-3 py-2 text-xs font-medium text-[#FCA5A5]"
+            >
               {error}
             </p>
           )}
@@ -169,29 +170,27 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
           <button
             type="submit"
             disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-500 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-[#19C37D] py-2.5 text-sm font-bold text-[#0B0F0E] transition hover:bg-[#22d68d] disabled:opacity-60"
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
             {mode === "login" ? "Log in" : "Create account"}
           </button>
         </form>
 
-        <div className="mt-4 border-t border-slate-800 pt-3">
-          <p className="mb-2 text-[11px] font-medium uppercase tracking-wider text-slate-400">
-            Quick demo fill
-          </p>
+        <div className="mt-4 border-t border-[var(--line-subtle)] pt-3.5">
+          <p className="mb-2 text-[11px] font-medium text-[#6C8076]">Quick demo login</p>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => fillDemo("fan")}
-              className="rounded-lg border border-slate-700 bg-slate-800/70 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:border-emerald-500/50 hover:text-emerald-300"
+              className="rounded-full bg-[#18201D] px-3 py-1.5 text-xs font-semibold text-[#F2F7F4] transition hover:bg-[#1f2a26] hover:text-[#19C37D]"
             >
               Demo Fan
             </button>
             <button
               type="button"
               onClick={() => fillDemo("admin")}
-              className="rounded-lg border border-slate-700 bg-slate-800/70 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:border-amber-500/50 hover:text-amber-300"
+              className="rounded-full bg-[#18201D] px-3 py-1.5 text-xs font-semibold text-[#F2F7F4] transition hover:bg-[#1f2a26] hover:text-[#F59E0B]"
             >
               Demo Admin
             </button>

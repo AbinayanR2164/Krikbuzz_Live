@@ -98,7 +98,7 @@ export default function App() {
         onLogout={handleLogout}
       />
 
-      <main className="mx-auto max-w-5xl space-y-5 px-4 py-5">
+      <main className="mx-auto max-w-6xl space-y-5 px-4 py-5 sm:px-6 sm:py-6">
         <Scoreboard
           match={match}
           recentBalls={balls}
@@ -161,7 +161,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-full border border-slate-700 bg-slate-900/95 px-4 py-2 text-xs font-medium text-slate-100 shadow-xl md:bottom-6"
+          className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-full border border-[var(--line-strong)] bg-[#18201D] px-4 py-2 text-xs font-semibold text-[#F2F7F4] md:bottom-6"
         >
           {toast}
         </div>

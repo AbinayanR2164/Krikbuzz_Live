@@ -1,28 +1,80 @@
 @import "tailwindcss";
 
+@theme {
+  --font-display: "Barlow Condensed", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
 @layer base {
   :root {
     color-scheme: dark;
+    --surface-canvas: #0b0f0e;
+    --surface-card: #121816;
+    --surface-subtle: #18201d;
+    --line-subtle: rgba(235, 246, 240, 0.085);
+    --line-strong: rgba(235, 246, 240, 0.16);
+    --ink-primary: #f2f7f4;
+    --ink-secondary: #9bb0a5;
+    --ink-muted: #6c8076;
+    --accent-turf: #19c37d;
+    --accent-amber: #f59e0b;
+    --accent-wicket: #f04438;
+    --accent-four: #38bdf8;
+  }
+
+  html {
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
   }
 
   body {
-    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background-image:
-      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(16, 185, 129, 0.14), transparent),
-      radial-gradient(ellipse 60% 40% at 85% 0%, rgba(56, 189, 248, 0.08), transparent);
-    background-attachment: fixed;
+    min-height: 100vh;
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    caret-color: var(--accent-turf);
   }
+
+  ::selection {
+    background-color: rgba(25, 195, 125, 0.28);
+    color: #f2f7f4;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--accent-turf);
+    outline-offset: 2px;
+  }
+
+  /* Slim themed scrollbars */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(155, 176, 165, 0.24);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(155, 176, 165, 0.4);
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Smooth arrival animation for new live deliveries */
-@keyframes ballIn {
+@keyframes deliveryEnter {
   from {
     opacity: 0;
-    transform: translateY(-6px);
+    transform: translateY(-8px);
   }
   to {
     opacity: 1;
@@ -31,5 +83,21 @@
 }
 
 .animate-ball-in {
-  animation: ballIn 220ms ease-out;
+  animation: deliveryEnter 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes livePulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.86);
+  }
+}
+
+.animate-live-dot {
+  animation: livePulse 1.6s ease-in-out infinite;
 }
