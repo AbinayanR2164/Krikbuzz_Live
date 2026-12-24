@@ -7,19 +7,22 @@
 
 @layer base {
   :root {
-    color-scheme: dark;
-    --surface-canvas: #0b0f0e;
-    --surface-card: #121816;
-    --surface-subtle: #18201d;
-    --line-subtle: rgba(235, 246, 240, 0.085);
-    --line-strong: rgba(235, 246, 240, 0.16);
-    --ink-primary: #f2f7f4;
-    --ink-secondary: #9bb0a5;
-    --ink-muted: #6c8076;
-    --accent-turf: #19c37d;
-    --accent-amber: #f59e0b;
-    --accent-wicket: #f04438;
-    --accent-four: #38bdf8;
+    color-scheme: light;
+    --surface-canvas: #f3f5f7;
+    --surface-card: #ffffff;
+    --surface-subtle: #f4f6f8;
+    --brand-header: #044a39;
+    --brand-primary: #007a5a;
+    --brand-primary-hover: #00664b;
+    --line-subtle: #e3e8ec;
+    --line-strong: #cbd3da;
+    --ink-primary: #111827;
+    --ink-secondary: #4b5563;
+    --ink-muted: #6b7280;
+    --event-four: #1d4ed8;
+    --event-six: #d97706;
+    --event-wicket: #dc2626;
+    --event-wide: #6d28d9;
   }
 
   html {
@@ -33,20 +36,19 @@
     min-height: 100vh;
     background-color: var(--surface-canvas);
     color: var(--ink-primary);
-    caret-color: var(--accent-turf);
+    caret-color: var(--brand-primary);
   }
 
   ::selection {
-    background-color: rgba(25, 195, 125, 0.28);
-    color: #f2f7f4;
+    background-color: rgba(0, 122, 90, 0.16);
+    color: #044a39;
   }
 
   *:focus-visible {
-    outline: 2px solid var(--accent-turf);
+    outline: 2px solid var(--brand-primary);
     outline-offset: 2px;
   }
 
-  /* Slim themed scrollbars */
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -55,11 +57,11 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(155, 176, 165, 0.24);
+    background: rgba(17, 24, 39, 0.18);
     border-radius: 999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(155, 176, 165, 0.4);
+    background: rgba(17, 24, 39, 0.32);
   }
 }
 
@@ -93,8 +95,8 @@
     transform: scale(1);
   }
   50% {
-    opacity: 0.45;
-    transform: scale(0.86);
+    opacity: 0.4;
+    transform: scale(0.84);
   }
 }
 

@@ -11,33 +11,33 @@ interface HeaderProps {
 const STATUS_META: Record<SocketStatus, { label: string; text: string; bg: string; dot: string }> = {
   connecting: {
     label: "Connecting",
-    text: "text-[#9BB0A5]",
-    bg: "bg-[#18201D]",
-    dot: "bg-[#9BB0A5] animate-live-dot",
+    text: "text-white/85",
+    bg: "bg-white/12",
+    dot: "bg-white/80 animate-live-dot",
   },
   live: {
     label: "Live",
-    text: "text-[#19C37D]",
-    bg: "bg-[#19C37D]/12",
-    dot: "bg-[#19C37D] animate-live-dot",
+    text: "text-white",
+    bg: "bg-[#DC2626]",
+    dot: "bg-white animate-live-dot",
   },
   reconnecting: {
     label: "Reconnecting",
-    text: "text-[#F59E0B]",
-    bg: "bg-[#F59E0B]/12",
-    dot: "bg-[#F59E0B]",
+    text: "text-[#FEF3C7]",
+    bg: "bg-[#B45309]",
+    dot: "bg-[#FEF3C7]",
   },
   synced: {
     label: "Synced",
-    text: "text-[#38BDF8]",
-    bg: "bg-[#38BDF8]/12",
-    dot: "bg-[#38BDF8]",
+    text: "text-[#DBEAFE]",
+    bg: "bg-[#1D4ED8]",
+    dot: "bg-[#DBEAFE]",
   },
   offline: {
     label: "Offline",
-    text: "text-[#F04438]",
-    bg: "bg-[#F04438]/12",
-    dot: "bg-[#F04438]",
+    text: "text-white",
+    bg: "bg-[#374151]",
+    dot: "bg-[#FCA5A5]",
   },
 };
 
@@ -45,28 +45,35 @@ export function Header({ status, user, onOpenAuth, onLogout }: HeaderProps) {
   const meta = STATUS_META[status];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[var(--line-subtle)] bg-[#0B0F0E]/92 backdrop-blur-md">
-      <div className="mx-auto flex h-15 max-w-6xl items-center justify-between px-4 sm:px-6">
+    <header className="sticky top-0 z-30 bg-[#044A39] text-white shadow-sm">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
             <span
-              className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#19C37D] text-[#0B0F0E]"
+              className="flex h-7 w-7 items-center justify-center rounded-md bg-white text-[#044A39]"
               aria-hidden="true"
             >
-              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
+              <svg
+                viewBox="0 0 24 24"
+                className="h-4 w-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.6"
+                strokeLinecap="round"
+              >
                 <path d="M5 19L19 5" />
-                <circle cx="17" cy="17" r="3" fill="currentColor" stroke="none" />
+                <circle cx="17" cy="17" r="3" fill="#DC2626" stroke="none" />
               </svg>
             </span>
-            <span className="font-display text-2xl font-bold tracking-tight text-[#F2F7F4]">
-              Krikbuzz <span className="text-[#19C37D]">Live</span>
+            <span className="font-display text-2xl font-bold tracking-tight text-white">
+              Krikbuzz <span className="font-semibold text-[#A7F3D0]">Live</span>
             </span>
           </div>
 
           <span
             role="status"
             aria-live="polite"
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider ${meta.bg} ${meta.text}`}
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${meta.bg} ${meta.text}`}
           >
             {status === "reconnecting" ? (
               <RefreshCw className="h-3 w-3 animate-spin" aria-hidden="true" />
@@ -82,14 +89,14 @@ export function Header({ status, user, onOpenAuth, onLogout }: HeaderProps) {
         <div className="flex items-center gap-2">
           {user ? (
             <>
-              <div className="hidden items-center gap-2 rounded-full bg-[#18201D] px-3 py-1.5 text-xs text-[#F2F7F4] sm:flex">
+              <div className="hidden items-center gap-2 rounded-full bg-white/12 px-3 py-1.5 text-xs text-white sm:flex">
                 {user.role === "admin" ? (
-                  <Shield className="h-3.5 w-3.5 text-[#F59E0B]" aria-hidden="true" />
+                  <Shield className="h-3.5 w-3.5 text-[#FDE68A]" aria-hidden="true" />
                 ) : (
-                  <UserIcon className="h-3.5 w-3.5 text-[#19C37D]" aria-hidden="true" />
+                  <UserIcon className="h-3.5 w-3.5 text-[#A7F3D0]" aria-hidden="true" />
                 )}
                 <span className="max-w-[120px] truncate font-semibold">{user.name}</span>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#9BB0A5]">
+                <span className="rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white/90">
                   {user.role}
                 </span>
               </div>
@@ -97,7 +104,7 @@ export function Header({ status, user, onOpenAuth, onLogout }: HeaderProps) {
                 type="button"
                 onClick={onLogout}
                 aria-label="Log out"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-[#121816] px-3 py-1.5 text-xs font-semibold text-[#F2F7F4] transition hover:bg-[#18201D]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">Log out</span>
@@ -107,7 +114,7 @@ export function Header({ status, user, onOpenAuth, onLogout }: HeaderProps) {
             <button
               type="button"
               onClick={onOpenAuth}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#19C37D] px-4 py-1.5 text-xs font-bold text-[#0B0F0E] transition hover:bg-[#22d68d]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-xs font-bold text-[#044A39] transition hover:bg-[#ECFDF5]"
             >
               <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
               Sign in

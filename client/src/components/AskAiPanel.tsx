@@ -58,14 +58,14 @@ export function AskAiPanel({ matchId, summaries }: AskAiPanelProps) {
   return (
     <section
       aria-label="Ask the match AI"
-      className="rounded-2xl border border-[var(--line-subtle)] bg-[#121816] p-4 sm:p-5"
+      className="rounded-2xl border border-[#E3E8EC] bg-white p-4 shadow-xs sm:p-5"
     >
-      <div className="flex items-center justify-between gap-2 border-b border-[var(--line-subtle)] pb-3">
-        <div className="flex items-center gap-2 text-sm font-bold text-[#F2F7F4]">
-          <Sparkles className="h-4 w-4 text-[#38BDF8]" aria-hidden="true" />
+      <div className="flex items-center justify-between gap-2 border-b border-[#E3E8EC] pb-3">
+        <div className="flex items-center gap-2 text-sm font-bold text-[#111827]">
+          <Sparkles className="h-4 w-4 text-[#1D4ED8]" aria-hidden="true" />
           Ask the Match
         </div>
-        <span className="text-[11px] text-[#6C8076]">DB-grounded</span>
+        <span className="text-[11px] font-medium text-[#6B7280]">DB-grounded</span>
       </div>
 
       <div className="mt-3 flex flex-wrap gap-1.5">
@@ -75,7 +75,7 @@ export function AskAiPanel({ matchId, summaries }: AskAiPanelProps) {
             type="button"
             disabled={asking}
             onClick={() => submitQuestion(s)}
-            className="rounded-full bg-[#18201D] px-3 py-1 text-[11px] font-medium text-[#9BB0A5] transition hover:bg-[#1f2a26] hover:text-[#F2F7F4] disabled:opacity-50"
+            className="rounded-full border border-[#E3E8EC] bg-[#F4F6F8] px-3 py-1 text-[11px] font-medium text-[#374151] transition hover:border-[#007A5A] hover:bg-[#E6F4EF] hover:text-[#044A39] disabled:opacity-50"
           >
             {s}
           </button>
@@ -96,13 +96,13 @@ export function AskAiPanel({ matchId, summaries }: AskAiPanelProps) {
           maxLength={300}
           placeholder="Ask about score, top scorer, wickets..."
           aria-label="Ask a question about the match"
-          className="min-w-0 flex-1 rounded-full border border-[var(--line-subtle)] bg-[#18201D] px-4 py-2 text-xs text-[#F2F7F4] placeholder-[#6C8076] focus:border-[#38BDF8] focus:outline-none"
+          className="min-w-0 flex-1 rounded-full border border-[#CBD3DA] bg-[#F4F6F8] px-4 py-2 text-xs text-[#111827] placeholder-[#6B7280] focus:border-[#1D4ED8] focus:bg-white focus:outline-none"
         />
         <button
           type="submit"
           disabled={asking || !question.trim()}
           aria-label="Ask AI"
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#38BDF8] text-[#0B0F0E] transition hover:bg-[#7dd3fc] disabled:opacity-45"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1D4ED8] text-white transition hover:bg-[#1E40AF] disabled:opacity-45"
         >
           {asking ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -113,7 +113,7 @@ export function AskAiPanel({ matchId, summaries }: AskAiPanelProps) {
       </form>
 
       {error && (
-        <p role="alert" className="mt-2.5 rounded-xl bg-[#F04438]/12 px-3 py-2 text-xs text-[#FCA5A5]">
+        <p role="alert" className="mt-2.5 rounded-xl bg-[#FEF2F2] px-3 py-2 text-xs text-[#991B1B]">
           {error}
         </p>
       )}
@@ -121,10 +121,10 @@ export function AskAiPanel({ matchId, summaries }: AskAiPanelProps) {
       {history.length > 0 && (
         <ul className="mt-3 max-h-52 space-y-2 overflow-y-auto pr-1">
           {history.map((item) => (
-            <li key={item.id} className="rounded-xl bg-[#18201D] p-3 text-xs">
-              <p className="font-semibold text-[#9BB0A5]">{item.question}</p>
-              <p className="mt-1 leading-relaxed text-[#F2F7F4]">{item.answer}</p>
-              <p className="mt-1.5 text-[10px] font-medium uppercase tracking-wider text-[#6C8076]">
+            <li key={item.id} className="rounded-xl bg-[#F4F6F8] p-3 text-xs">
+              <p className="font-semibold text-[#4B5563]">{item.question}</p>
+              <p className="mt-1 leading-relaxed text-[#111827]">{item.answer}</p>
+              <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">
                 {item.source}
               </p>
             </li>
@@ -133,14 +133,14 @@ export function AskAiPanel({ matchId, summaries }: AskAiPanelProps) {
       )}
 
       {latestSummary && (
-        <div className="mt-3.5 border-t border-[var(--line-subtle)] pt-3">
-          <p className="text-[11px] font-bold text-[#F59E0B]">
+        <div className="mt-3.5 border-t border-[#E3E8EC] pt-3">
+          <p className="text-[11px] font-bold text-[#B45309]">
             Innings {latestSummary.innings} highlights
           </p>
-          <ul className="mt-1.5 space-y-1 text-xs text-[#CBD7D0]">
+          <ul className="mt-1.5 space-y-1 text-xs text-[#374151]">
             {latestSummary.highlights.map((line, i) => (
               <li key={i} className="flex gap-2">
-                <span className="text-[#19C37D]" aria-hidden="true">
+                <span className="text-[#007A5A]" aria-hidden="true">
                   •
                 </span>
                 <span>{line}</span>

@@ -19,11 +19,7 @@ function ShotArc({ shot, isLatest }: { shot: ShotVector; isLatest: boolean }) {
       0.08,
       Math.sin(shot.angleRad) * len
     );
-    const mid = new THREE.Vector3(
-      end.x * 0.52,
-      0.16 + shot.height * 3.1,
-      end.z * 0.52
-    );
+    const mid = new THREE.Vector3(end.x * 0.52, 0.16 + shot.height * 3.1, end.z * 0.52);
     const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
     const radius = isLatest ? 0.055 : shot.eventType === "6" || shot.eventType === "4" ? 0.04 : 0.025;
     const geo = new THREE.TubeGeometry(curve, 24, radius, 6, false);
@@ -42,18 +38,14 @@ function ShotArc({ shot, isLatest }: { shot: ShotVector; isLatest: boolean }) {
         <meshStandardMaterial
           color={shot.color}
           emissive={shot.color}
-          emissiveIntensity={isLatest ? 0.65 : 0.28}
+          emissiveIntensity={isLatest ? 0.38 : 0.12}
           transparent
-          opacity={isLatest ? 1 : 0.78}
+          opacity={isLatest ? 1 : 0.85}
         />
       </mesh>
       <mesh position={[endPos.x, 0.11, endPos.z]}>
         <sphereGeometry args={[isLatest ? 0.14 : 0.09, 10, 10]} />
-        <meshStandardMaterial
-          color={shot.color}
-          emissive={shot.color}
-          emissiveIntensity={isLatest ? 0.9 : 0.35}
-        />
+        <meshStandardMaterial color={shot.color} />
       </mesh>
     </group>
   );
@@ -75,34 +67,34 @@ function StadiumField() {
 
   return (
     <group>
-      {/* Turf oval */}
+      {/* Daylight turf oval */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <circleGeometry args={[FIELD_RADIUS + 0.55, 64]} />
-        <meshStandardMaterial color="#0F231B" roughness={0.9} metalness={0.05} />
+        <meshStandardMaterial color="#1E6B45" roughness={0.92} metalness={0.02} />
       </mesh>
 
-      {/* Boundary rope */}
+      {/* Chalk-white boundary rope */}
       <mesh geometry={ringGeo} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
-        <meshBasicMaterial color="#19C37D" transparent opacity={0.6} side={THREE.DoubleSide} />
+        <meshBasicMaterial color="#FFFFFF" transparent opacity={0.9} side={THREE.DoubleSide} />
       </mesh>
 
       {/* 30-yard circle */}
       <mesh geometry={innerRingGeo} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
-        <meshBasicMaterial color="#9BB0A5" transparent opacity={0.35} side={THREE.DoubleSide} />
+        <meshBasicMaterial color="#FFFFFF" transparent opacity={0.55} side={THREE.DoubleSide} />
       </mesh>
 
-      {/* Central pitch strip */}
+      {/* Pitch strip */}
       <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[0.58, 1.5]} />
-        <meshStandardMaterial color="#C8B189" roughness={0.95} />
+        <meshStandardMaterial color="#E3CEAA" roughness={0.95} />
       </mesh>
 
-      {/* Stumps (both ends) */}
+      {/* Stumps */}
       {[-0.68, 0.68].map((z) =>
         [-0.08, 0, 0.08].map((x) => (
           <mesh key={`${z}-${x}`} position={[x, 0.14, z]}>
             <cylinderGeometry args={[0.015, 0.015, 0.28, 6]} />
-            <meshStandardMaterial color="#F2F7F4" />
+            <meshStandardMaterial color="#FFFFFF" />
           </mesh>
         ))
       )}
@@ -115,7 +107,6 @@ export default function WagonWheel3D({ shots }: WagonWheel3DProps) {
     typeof document !== "undefined" ? document.hidden : false
   );
 
-  // Guardrail: pause render loop when tab is hidden
   useEffect(() => {
     function onVisibility() {
       setHidden(document.hidden);
@@ -125,7 +116,7 @@ export default function WagonWheel3D({ shots }: WagonWheel3DProps) {
   }, []);
 
   return (
-    <div className="h-full w-full overflow-hidden rounded-xl bg-[#0D1311]">
+    <div className="h-full w-full overflow-hidden rounded-xl bg-[#165136]">
       <Canvas
         dpr={[1, 2]}
         frameloop={hidden ? "never" : "always"}
@@ -133,10 +124,10 @@ export default function WagonWheel3D({ shots }: WagonWheel3DProps) {
         gl={{ antialias: true, powerPreference: "high-performance", alpha: false }}
         aria-hidden="true"
       >
-        <color attach="background" args={["#0D1311"]} />
-        <ambientLight intensity={0.65} />
-        <directionalLight position={[5, 9, 6]} intensity={1.3} />
-        <directionalLight position={[-6, 4, -5]} intensity={0.45} color="#19C37D" />
+        <color attach="background" args={["#165136"]} />
+        <ambientLight intensity={0.85} />
+        <directionalLight position={[6, 10, 6]} intensity={1.15} />
+        <directionalLight position={[-5, 4, -5]} intensity={0.35} color="#FEF3C7" />
 
         <StadiumField />
         {shots.map((shot, idx) => (

@@ -31,7 +31,7 @@ function BucketTiltButton({
   disabled: boolean;
   onClick: () => void;
 }) {
-  const tiltRef = useTilt3D<HTMLButtonElement>(6);
+  const tiltRef = useTilt3D<HTMLButtonElement>(5.5);
   return (
     <button
       ref={tiltRef}
@@ -40,12 +40,12 @@ function BucketTiltButton({
       onClick={onClick}
       className={`rounded-xl px-2 py-2.5 text-center transition disabled:opacity-45 ${
         active
-          ? "border border-[#F59E0B] bg-[#F59E0B]/14 text-[#FCD34D]"
-          : "border border-[var(--line-subtle)] bg-[#18201D] text-[#F2F7F4] hover:border-[var(--line-strong)]"
+          ? "border-2 border-[#007A5A] bg-[#E6F4EF] text-[#044A39]"
+          : "border border-[#E3E8EC] bg-[#F4F6F8] text-[#111827] hover:border-[#CBD3DA]"
       }`}
     >
       <div className="font-display text-xl font-bold tabular-nums">{label}</div>
-      <div className="text-[10px] text-[#9BB0A5]">{hint}</div>
+      <div className="text-[10px] font-medium text-[#6B7280]">{hint}</div>
     </button>
   );
 }
@@ -138,19 +138,19 @@ export function PredictionsPanel({
   return (
     <section
       aria-label="Predictions and leaderboard"
-      className="rounded-2xl border border-[var(--line-subtle)] bg-[#121816] p-4 sm:p-5"
+      className="rounded-2xl border border-[#E3E8EC] bg-white p-4 shadow-xs sm:p-5"
     >
-      <div className="flex items-center justify-between gap-2 border-b border-[var(--line-subtle)] pb-3">
-        <div className="flex items-center gap-2 text-sm font-bold text-[#F2F7F4]">
-          <Trophy className="h-4 w-4 text-[#F59E0B]" aria-hidden="true" />
+      <div className="flex items-center justify-between gap-2 border-b border-[#E3E8EC] pb-3">
+        <div className="flex items-center gap-2 text-sm font-bold text-[#111827]">
+          <Trophy className="h-4 w-4 text-[#D97706]" aria-hidden="true" />
           Over Predictions
         </div>
-        <div className="flex rounded-full bg-[#18201D] p-0.5 text-[11px] font-bold">
+        <div className="flex rounded-full bg-[#F4F6F8] p-0.5 text-[11px] font-bold">
           <button
             type="button"
             onClick={() => setView("predict")}
             className={`rounded-full px-3 py-1 transition ${
-              view === "predict" ? "bg-[#F59E0B] text-[#0B0F0E]" : "text-[#9BB0A5] hover:text-[#F2F7F4]"
+              view === "predict" ? "bg-[#044A39] text-white" : "text-[#4B5563] hover:text-[#111827]"
             }`}
           >
             Predict
@@ -160,8 +160,8 @@ export function PredictionsPanel({
             onClick={() => setView("leaderboard")}
             className={`rounded-full px-3 py-1 transition ${
               view === "leaderboard"
-                ? "bg-[#F59E0B] text-[#0B0F0E]"
-                : "text-[#9BB0A5] hover:text-[#F2F7F4]"
+                ? "bg-[#044A39] text-white"
+                : "text-[#4B5563] hover:text-[#111827]"
             }`}
           >
             Board ({leaderboard.length})
@@ -173,13 +173,13 @@ export function PredictionsPanel({
         <div className="mt-3.5 space-y-3">
           {target ? (
             <>
-              <p className="text-xs text-[#9BB0A5]">
+              <p className="text-xs text-[#4B5563]">
                 Open:{" "}
-                <strong className="text-[#F2F7F4]">
+                <strong className="text-[#111827]">
                   Inn {target.innings}, Over {target.over}
                 </strong>{" "}
-                · Exact <span className="font-semibold text-[#19C37D]">10 pts</span>, Adjacent{" "}
-                <span className="font-semibold text-[#38BDF8]">3 pts</span>
+                · Exact <span className="font-semibold text-[#007A5A]">10 pts</span>, Adjacent{" "}
+                <span className="font-semibold text-[#1D4ED8]">3 pts</span>
               </p>
 
               <div className="grid grid-cols-3 gap-2">
@@ -196,8 +196,8 @@ export function PredictionsPanel({
               </div>
 
               {alreadyPredicted ? (
-                <div className="flex items-center gap-2 rounded-xl bg-[#19C37D]/12 px-3 py-2.5 text-xs font-medium text-[#4ADE80]">
-                  <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <div className="flex items-center gap-2 rounded-xl bg-[#E6F4EF] px-3 py-2.5 text-xs font-semibold text-[#044A39]">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#007A5A]" aria-hidden="true" />
                   Locked for Innings {target.innings}, Over {target.over}.
                 </div>
               ) : (
@@ -205,7 +205,7 @@ export function PredictionsPanel({
                   type="button"
                   onClick={handleSubmit}
                   disabled={submitting}
-                  className="flex w-full items-center justify-center gap-2 rounded-full bg-[#F59E0B] py-2.5 text-xs font-bold text-[#0B0F0E] transition hover:bg-[#fbbf24] disabled:opacity-60"
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-[#007A5A] py-2.5 text-xs font-bold text-white transition hover:bg-[#00664B] disabled:opacity-60"
                 >
                   {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
                   {user ? `Lock ${selectedBucket} runs` : "Sign in to predict"}
@@ -213,8 +213,8 @@ export function PredictionsPanel({
               )}
             </>
           ) : (
-            <div className="flex items-center gap-2 rounded-xl bg-[#18201D] px-3 py-3 text-xs text-[#9BB0A5]">
-              <Lock className="h-4 w-4 shrink-0 text-[#6C8076]" aria-hidden="true" />
+            <div className="flex items-center gap-2 rounded-xl bg-[#F4F6F8] px-3 py-3 text-xs text-[#4B5563]">
+              <Lock className="h-4 w-4 shrink-0 text-[#6B7280]" aria-hidden="true" />
               Final over in progress — next match opens immediately after.
             </div>
           )}
@@ -224,8 +224,8 @@ export function PredictionsPanel({
               role={feedback.type === "err" ? "alert" : "status"}
               className={`rounded-xl px-3 py-2 text-xs font-medium ${
                 feedback.type === "ok"
-                  ? "bg-[#19C37D]/12 text-[#4ADE80]"
-                  : "bg-[#F04438]/12 text-[#FCA5A5]"
+                  ? "bg-[#E6F4EF] text-[#044A39]"
+                  : "bg-[#FEF2F2] text-[#991B1B]"
               }`}
             >
               {feedback.text}
@@ -233,28 +233,28 @@ export function PredictionsPanel({
           )}
 
           {predictions.length > 0 && (
-            <div className="border-t border-[var(--line-subtle)] pt-3">
-              <p className="mb-2 text-[11px] font-medium text-[#6C8076]">Your recent picks</p>
+            <div className="border-t border-[#E3E8EC] pt-3">
+              <p className="mb-2 text-[11px] font-semibold text-[#6B7280]">Your recent picks</p>
               <ul className="max-h-32 space-y-1.5 overflow-y-auto pr-1">
                 {predictions.slice(0, 5).map((p) => (
                   <li
                     key={p.id}
-                    className="flex items-center justify-between rounded-lg bg-[#18201D] px-3 py-1.5 text-xs"
+                    className="flex items-center justify-between rounded-lg bg-[#F4F6F8] px-3 py-1.5 text-xs"
                   >
-                    <span className="text-[#9BB0A5] tabular-nums">
+                    <span className="text-[#4B5563] tabular-nums">
                       Inn {p.innings} · Ov {p.over}{" "}
-                      <strong className="text-[#F2F7F4]">{p.bucket}</strong>
+                      <strong className="text-[#111827]">{p.bucket}</strong>
                     </span>
                     {p.status === "pending" ? (
-                      <span className="text-[11px] text-[#6C8076]">Pending</span>
+                      <span className="text-[11px] text-[#6B7280]">Pending</span>
                     ) : (
                       <span
                         className={`font-bold tabular-nums ${
                           p.pointsAwarded === 10
-                            ? "text-[#19C37D]"
+                            ? "text-[#007A5A]"
                             : p.pointsAwarded === 3
-                            ? "text-[#38BDF8]"
-                            : "text-[#6C8076]"
+                            ? "text-[#1D4ED8]"
+                            : "text-[#6B7280]"
                         }`}
                       >
                         +{p.pointsAwarded} ({p.actualRuns}r)
@@ -269,28 +269,28 @@ export function PredictionsPanel({
       ) : (
         <div className="mt-3.5">
           {leaderboard.length === 0 ? (
-            <p className="py-6 text-center text-xs text-[#6C8076]">
+            <p className="py-6 text-center text-xs text-[#6B7280]">
               No predictions yet — claim the top spot!
             </p>
           ) : (
-            <ul className="divide-y divide-[var(--line-subtle)]">
+            <ul className="divide-y divide-[#E3E8EC]">
               {leaderboard.slice(0, 8).map((row) => (
                 <li key={row.userId} className="flex items-center justify-between py-2.5 text-xs">
                   <div className="flex min-w-0 items-center gap-2.5">
                     <span
                       className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[11px] font-extrabold tabular-nums ${
                         row.rank === 1
-                          ? "bg-[#F59E0B] text-[#0B0F0E]"
-                          : "bg-[#18201D] text-[#9BB0A5]"
+                          ? "bg-[#D97706] text-white"
+                          : "bg-[#EEF1F4] text-[#4B5563]"
                       }`}
                     >
                       {row.rank}
                     </span>
-                    <span className="truncate font-semibold text-[#F2F7F4]">{row.name}</span>
+                    <span className="truncate font-semibold text-[#111827]">{row.name}</span>
                   </div>
                   <div className="flex items-center gap-3 tabular-nums">
-                    <span className="text-[11px] text-[#6C8076]">{row.exactHits} exact</span>
-                    <span className="font-bold text-[#19C37D]">{row.points} pts</span>
+                    <span className="text-[11px] text-[#6B7280]">{row.exactHits} exact</span>
+                    <span className="font-bold text-[#007A5A]">{row.points} pts</span>
                   </div>
                 </li>
               ))}

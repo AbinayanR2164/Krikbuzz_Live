@@ -68,7 +68,7 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
       role="dialog"
       aria-label="Krikbuzz Live opening animation"
       onClick={onComplete}
-      className="fixed inset-0 z-50 flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-[#0B0F0E] px-6"
+      className="fixed inset-0 z-50 flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-[#044A39] px-6"
     >
       {/* Subtle stadium pitch horizon line */}
       <div
@@ -167,10 +167,10 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
 
       {/* Brand lockup */}
       <div className="splash-brand mt-4 text-center">
-        <div className="font-display text-4xl font-extrabold tracking-tight text-[#F2F7F4] sm:text-5xl">
-          Krikbuzz <span className="text-[#19C37D]">Live</span>
+        <div className="font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+          Krikbuzz <span className="text-[#A7F3D0]">Live</span>
         </div>
-        <p className="mt-1 text-xs font-medium text-[#9BB0A5]">
+        <p className="mt-1 text-xs font-medium text-white/80">
           Real-time match centre · Tap anywhere to skip
         </p>
       </div>
@@ -181,7 +181,7 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
           e.stopPropagation();
           onComplete();
         }}
-        className="absolute right-5 top-5 rounded-full border border-[var(--line-strong)] bg-[#121816] px-3.5 py-1.5 text-xs font-semibold text-[#F2F7F4] transition hover:bg-[#18201D]"
+        className="absolute right-5 top-5 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20"
       >
         Skip
       </button>

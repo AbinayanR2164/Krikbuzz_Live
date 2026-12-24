@@ -186,7 +186,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-full border border-[var(--line-strong)] bg-[#18201D] px-4 py-2 text-xs font-semibold text-[#F2F7F4] md:bottom-6"
+          className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#111827] px-4 py-2 text-xs font-semibold text-white shadow-lg md:bottom-6"
         >
           {toast}
         </div>

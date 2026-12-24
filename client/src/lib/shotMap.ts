@@ -20,43 +20,42 @@ function seededRandom(seed: number): number {
 export function ballToShotVector(ball: BallMessage): ShotVector {
   const r1 = seededRandom(ball.seq);
   const r2 = seededRandom(ball.seq + 17);
-  // Distribute shots around the 360-degree oval, avoiding direct straight behind wickets on boundaries
   const angleRad = r1 * Math.PI * 2;
 
   let distance = 0.28 + r2 * 0.28;
   let height = 0.14;
-  let color = "#19C37D";
+  let color = "#A7F3D0"; // light mint on rich green turf
 
   switch (ball.eventType) {
     case "6":
       distance = 1.05 + r2 * 0.12;
       height = 0.92;
-      color = "#F59E0B";
+      color = "#FBBF24"; // broadcast gold
       break;
     case "4":
       distance = 0.92 + r2 * 0.08;
       height = 0.34;
-      color = "#38BDF8";
+      color = "#60A5FA"; // broadcast sky-blue
       break;
     case "wicket":
       distance = 0.16 + r2 * 0.14;
       height = 0.28;
-      color = "#F04438";
+      color = "#F87171"; // crisp crimson
       break;
     case "dot":
       distance = 0.18 + r2 * 0.16;
       height = 0.08;
-      color = "#6C8076";
+      color = "#D1D5DB"; // chalk dot
       break;
     case "wide":
       distance = 0.24 + r2 * 0.1;
       height = 0.08;
-      color = "#A78BFA";
+      color = "#C4B5FD";
       break;
     default:
       distance = 0.36 + Math.min(ball.runsScored, 3) * 0.14 + r2 * 0.08;
       height = 0.18 + Math.min(ball.runsScored, 3) * 0.06;
-      color = "#19C37D";
+      color = "#FFFFFF"; // crisp chalk runs
       break;
   }
 

@@ -19,17 +19,17 @@ interface ScoreboardProps {
 function getBallPillStyle(eventType: string) {
   switch (eventType) {
     case "4":
-      return "bg-[#38BDF8] text-[#0B0F0E]";
+      return "bg-[#1D4ED8] text-white";
     case "6":
-      return "bg-[#F59E0B] text-[#0B0F0E]";
+      return "bg-[#D97706] text-white";
     case "wicket":
-      return "bg-[#F04438] text-white";
+      return "bg-[#DC2626] text-white";
     case "wide":
-      return "bg-[#A78BFA]/20 text-[#D8B4FE]";
+      return "bg-[#EDE9FE] text-[#6D28D9] ring-1 ring-[#DDD6FE]";
     case "dot":
-      return "bg-[#18201D] text-[#6C8076]";
+      return "bg-[#EEF1F4] text-[#4B5563]";
     default:
-      return "bg-[#19C37D]/18 text-[#4ADE80]";
+      return "bg-[#E6F4EF] text-[#045C45] ring-1 ring-[#C2E5D8]";
   }
 }
 
@@ -50,7 +50,7 @@ export function Scoreboard({
   simulating,
   onSimulate,
 }: ScoreboardProps) {
-  const tiltRef = useTilt3D<HTMLElement>(2.2);
+  const tiltRef = useTilt3D<HTMLElement>(2.0);
   const scoreNumRef = useRef<HTMLHeadingElement | null>(null);
   const reducedMotion = useReducedMotion();
   const prevScoreKeyRef = useRef<string>("");
@@ -61,8 +61,8 @@ export function Scoreboard({
     if (prevScoreKeyRef.current && prevScoreKeyRef.current !== key && !reducedMotion) {
       gsap.fromTo(
         scoreNumRef.current,
-        { scale: 1.09, y: -4 },
-        { scale: 1, y: 0, duration: 0.34, ease: "back.out(2.2)" }
+        { scale: 1.08, y: -3 },
+        { scale: 1, y: 0, duration: 0.32, ease: "back.out(2.2)" }
       );
     }
     prevScoreKeyRef.current = key;
@@ -70,12 +70,12 @@ export function Scoreboard({
 
   if (loading && !match) {
     return (
-      <section className="rounded-2xl border border-[var(--line-subtle)] bg-[#121816] p-6">
-        <div className="h-4 w-48 animate-pulse rounded bg-[#18201D]" />
-        <div className="mt-5 h-16 w-60 animate-pulse rounded bg-[#18201D]" />
+      <section className="rounded-2xl border border-[#E3E8EC] bg-white p-6 shadow-xs">
+        <div className="h-4 w-48 animate-pulse rounded bg-[#EEF1F4]" />
+        <div className="mt-5 h-16 w-60 animate-pulse rounded bg-[#EEF1F4]" />
         <div className="mt-5 flex gap-2">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-9 w-9 animate-pulse rounded-lg bg-[#18201D]" />
+            <div key={i} className="h-8 w-8 animate-pulse rounded-lg bg-[#EEF1F4]" />
           ))}
         </div>
       </section>
@@ -99,19 +99,18 @@ export function Scoreboard({
     <section
       ref={tiltRef}
       aria-label="Live scoreboard"
-      className="rounded-2xl border border-[var(--line-subtle)] bg-[#121816] p-5 sm:p-6"
+      className="rounded-2xl border border-[#E3E8EC] bg-white p-5 shadow-xs sm:p-6"
     >
-      {/* Top match row */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-[#9BB0A5]">
-          <span className="font-bold text-[#F2F7F4]">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-[#6B7280]">
+          <span className="font-bold text-[#111827]">
             {match.teamA} vs {match.teamB}
           </span>
-          <span aria-hidden="true" className="text-[#6C8076]">
+          <span aria-hidden="true" className="text-[#CBD3DA]">
             /
           </span>
           <span>Innings {match.innings} of 2</span>
-          <span aria-hidden="true" className="text-[#6C8076]">
+          <span aria-hidden="true" className="text-[#CBD3DA]">
             /
           </span>
           <span className="tabular-nums">{match.oversLimit} overs</span>
@@ -120,7 +119,7 @@ export function Scoreboard({
         <div className="flex items-center gap-2">
           <span
             title="Latest delivery sequence number"
-            className="rounded-md bg-[#18201D] px-2 py-1 text-[11px] font-semibold text-[#9BB0A5] tabular-nums"
+            className="rounded-md bg-[#F4F6F8] px-2 py-1 text-[11px] font-semibold text-[#4B5563] tabular-nums"
           >
             Seq #{lastSeq}
           </span>
@@ -129,7 +128,7 @@ export function Scoreboard({
               type="button"
               onClick={onSimulate}
               disabled={simulating}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#F59E0B] px-3 py-1 text-xs font-bold text-[#0B0F0E] transition hover:bg-[#fbbf24] disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#D97706] px-3 py-1 text-xs font-bold text-white transition hover:bg-[#B45309] disabled:opacity-60"
             >
               {simulating ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -142,33 +141,32 @@ export function Scoreboard({
         </div>
       </div>
 
-      {/* Main scoreboard display */}
       <div className="mt-5 flex flex-wrap items-end justify-between gap-6">
         <div aria-live="polite" aria-atomic="true">
           <div className="flex items-baseline gap-3">
-            <span className="font-display text-3xl font-bold tracking-wide text-[#9BB0A5] sm:text-4xl">
+            <span className="font-display text-3xl font-bold tracking-wide text-[#044A39] sm:text-4xl">
               {match.battingTeam}
             </span>
             <h1
               ref={scoreNumRef}
-              className="font-display text-6xl font-extrabold leading-none tracking-tight text-[#F2F7F4] tabular-nums sm:text-7xl will-change-transform"
+              className="font-display text-6xl font-extrabold leading-none tracking-tight text-[#111827] tabular-nums sm:text-7xl will-change-transform"
             >
               {match.runs}/{match.wickets}
             </h1>
-            <span className="font-display text-2xl font-semibold text-[#9BB0A5] tabular-nums">
+            <span className="font-display text-2xl font-semibold text-[#6B7280] tabular-nums">
               ({match.overs})
             </span>
           </div>
 
           {isChasing && runsNeeded !== null ? (
             <div className="mt-3 max-w-md space-y-1.5">
-              <p className="text-xs font-medium text-[#F59E0B]">
+              <p className="text-xs font-semibold text-[#B45309]">
                 Target {match.target} · Need <strong>{runsNeeded}</strong>{" "}
                 {runsNeeded === 1 ? "run" : "runs"}
                 {ballsRemaining !== null ? ` from ${ballsRemaining} balls` : ""}
               </p>
               <div
-                className="h-1.5 w-full overflow-hidden rounded-full bg-[#18201D]"
+                className="h-2 w-full overflow-hidden rounded-full bg-[#EAEFF2]"
                 role="progressbar"
                 aria-valuenow={chaseProgress}
                 aria-valuemin={0}
@@ -176,49 +174,47 @@ export function Scoreboard({
                 aria-label="Chase progress toward target"
               >
                 <div
-                  className="h-full rounded-full bg-[#19C37D] transition-all duration-500"
+                  className="h-full rounded-full bg-[#007A5A] transition-all duration-500"
                   style={{ width: `${chaseProgress}%` }}
                 />
               </div>
             </div>
           ) : (
-            <p className="mt-2.5 text-xs text-[#9BB0A5]">
+            <p className="mt-2.5 text-xs text-[#6B7280]">
               {match.bowlingTeam} bowling · Live updates every 2.5s
             </p>
           )}
         </div>
 
-        {/* Clean side metrics */}
-        <div className="flex items-center gap-6 border-t border-[var(--line-subtle)] pt-3 sm:border-t-0 sm:pt-0">
+        <div className="flex items-center gap-6 border-t border-[#E3E8EC] pt-3 sm:border-t-0 sm:pt-0">
           <div>
-            <p className="text-[11px] font-medium text-[#6C8076]">CRR</p>
-            <p className="font-display text-3xl font-bold text-[#19C37D] tabular-nums">
+            <p className="text-[11px] font-medium text-[#6B7280]">CRR</p>
+            <p className="font-display text-3xl font-bold text-[#007A5A] tabular-nums">
               {match.runRate.toFixed(2)}
             </p>
           </div>
           {requiredRate && (
             <div>
-              <p className="text-[11px] font-medium text-[#6C8076]">RRR</p>
-              <p className="font-display text-3xl font-bold text-[#F59E0B] tabular-nums">
+              <p className="text-[11px] font-medium text-[#6B7280]">RRR</p>
+              <p className="font-display text-3xl font-bold text-[#D97706] tabular-nums">
                 {requiredRate}
               </p>
             </div>
           )}
           <div>
-            <p className="text-[11px] font-medium text-[#6C8076]">Fielding</p>
-            <p className="font-display text-3xl font-bold text-[#F2F7F4]">
+            <p className="text-[11px] font-medium text-[#6B7280]">Fielding</p>
+            <p className="font-display text-3xl font-bold text-[#111827]">
               {match.bowlingTeam}
             </p>
           </div>
         </div>
       </div>
 
-      {/* Recent deliveries strip */}
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line-subtle)] pt-4">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E3E8EC] pt-4">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-xs font-medium text-[#6C8076]">Last 6</span>
+          <span className="mr-1 text-xs font-semibold text-[#6B7280]">Last 6</span>
           {last6.length === 0 ? (
-            <span className="text-xs text-[#6C8076]">Waiting for first delivery…</span>
+            <span className="text-xs text-[#6B7280]">Waiting for first delivery…</span>
           ) : (
             last6.map((ball) => (
               <span
@@ -235,7 +231,7 @@ export function Scoreboard({
         </div>
 
         {replayedCount > 0 && (
-          <span className="rounded-full bg-[#38BDF8]/12 px-2.5 py-1 text-[11px] font-semibold text-[#38BDF8]">
+          <span className="rounded-full bg-[#EFF6FF] px-2.5 py-1 text-[11px] font-semibold text-[#1D4ED8] ring-1 ring-[#BFDBFE]">
             Caught up {replayedCount} missed {replayedCount === 1 ? "ball" : "balls"}
           </span>
         )}

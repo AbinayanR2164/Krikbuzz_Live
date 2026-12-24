@@ -60,27 +60,27 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#070A09]/80 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#111827]/50 p-0 backdrop-blur-xs sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
     >
-      <div className="w-full max-w-md rounded-t-2xl border border-[var(--line-strong)] bg-[#121816] p-6 sm:rounded-2xl">
+      <div className="w-full max-w-md rounded-t-2xl border border-[#E3E8EC] bg-white p-6 shadow-2xl sm:rounded-2xl">
         <div className="flex items-center justify-between">
-          <h2 id="auth-modal-title" className="font-display text-2xl font-bold text-[#F2F7F4]">
+          <h2 id="auth-modal-title" className="font-display text-2xl font-bold text-[#111827]">
             {mode === "login" ? "Sign in" : "Create account"}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close sign in dialog"
-            className="rounded-full p-1.5 text-[#9BB0A5] transition hover:bg-[#18201D] hover:text-[#F2F7F4]"
+            className="rounded-full p-1.5 text-[#6B7280] transition hover:bg-[#F4F6F8] hover:text-[#111827]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="mt-4 grid grid-cols-2 rounded-full bg-[#18201D] p-1 text-xs font-bold">
+        <div className="mt-4 grid grid-cols-2 rounded-full bg-[#F4F6F8] p-1 text-xs font-bold">
           <button
             type="button"
             onClick={() => {
@@ -88,7 +88,7 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
               setError(null);
             }}
             className={`rounded-full py-1.5 transition ${
-              mode === "login" ? "bg-[#19C37D] text-[#0B0F0E]" : "text-[#9BB0A5] hover:text-[#F2F7F4]"
+              mode === "login" ? "bg-[#044A39] text-white" : "text-[#4B5563] hover:text-[#111827]"
             }`}
           >
             Log in
@@ -100,9 +100,7 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
               setError(null);
             }}
             className={`rounded-full py-1.5 transition ${
-              mode === "signup"
-                ? "bg-[#19C37D] text-[#0B0F0E]"
-                : "text-[#9BB0A5] hover:text-[#F2F7F4]"
+              mode === "signup" ? "bg-[#044A39] text-white" : "text-[#4B5563] hover:text-[#111827]"
             }`}
           >
             Sign up
@@ -112,7 +110,7 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
         <form onSubmit={handleSubmit} className="mt-4 space-y-3">
           {mode === "signup" && (
             <div>
-              <label htmlFor="auth-name" className="mb-1 block text-xs font-medium text-[#9BB0A5]">
+              <label htmlFor="auth-name" className="mb-1 block text-xs font-semibold text-[#374151]">
                 Full name
               </label>
               <input
@@ -122,13 +120,13 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Virat Fan"
-                className="w-full rounded-xl border border-[var(--line-subtle)] bg-[#18201D] px-3.5 py-2.5 text-sm text-[#F2F7F4] placeholder-[#6C8076] focus:border-[#19C37D] focus:outline-none"
+                className="w-full rounded-xl border border-[#CBD3DA] bg-[#F4F6F8] px-3.5 py-2.5 text-sm text-[#111827] placeholder-[#6B7280] focus:border-[#007A5A] focus:bg-white focus:outline-none"
               />
             </div>
           )}
 
           <div>
-            <label htmlFor="auth-email" className="mb-1 block text-xs font-medium text-[#9BB0A5]">
+            <label htmlFor="auth-email" className="mb-1 block text-xs font-semibold text-[#374151]">
               Email
             </label>
             <input
@@ -138,12 +136,12 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full rounded-xl border border-[var(--line-subtle)] bg-[#18201D] px-3.5 py-2.5 text-sm text-[#F2F7F4] placeholder-[#6C8076] focus:border-[#19C37D] focus:outline-none"
+              className="w-full rounded-xl border border-[#CBD3DA] bg-[#F4F6F8] px-3.5 py-2.5 text-sm text-[#111827] placeholder-[#6B7280] focus:border-[#007A5A] focus:bg-white focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor="auth-password" className="mb-1 block text-xs font-medium text-[#9BB0A5]">
+            <label htmlFor="auth-password" className="mb-1 block text-xs font-semibold text-[#374151]">
               Password
             </label>
             <input
@@ -154,14 +152,14 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full rounded-xl border border-[var(--line-subtle)] bg-[#18201D] px-3.5 py-2.5 text-sm text-[#F2F7F4] placeholder-[#6C8076] focus:border-[#19C37D] focus:outline-none"
+              className="w-full rounded-xl border border-[#CBD3DA] bg-[#F4F6F8] px-3.5 py-2.5 text-sm text-[#111827] placeholder-[#6B7280] focus:border-[#007A5A] focus:bg-white focus:outline-none"
             />
           </div>
 
           {error && (
             <p
               role="alert"
-              className="rounded-xl bg-[#F04438]/12 px-3 py-2 text-xs font-medium text-[#FCA5A5]"
+              className="rounded-xl bg-[#FEF2F2] px-3 py-2 text-xs font-medium text-[#991B1B]"
             >
               {error}
             </p>
@@ -170,27 +168,27 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
           <button
             type="submit"
             disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-[#19C37D] py-2.5 text-sm font-bold text-[#0B0F0E] transition hover:bg-[#22d68d] disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-[#007A5A] py-2.5 text-sm font-bold text-white transition hover:bg-[#00664B] disabled:opacity-60"
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
             {mode === "login" ? "Log in" : "Create account"}
           </button>
         </form>
 
-        <div className="mt-4 border-t border-[var(--line-subtle)] pt-3.5">
-          <p className="mb-2 text-[11px] font-medium text-[#6C8076]">Quick demo login</p>
+        <div className="mt-4 border-t border-[#E3E8EC] pt-3.5">
+          <p className="mb-2 text-[11px] font-semibold text-[#6B7280]">Quick demo login</p>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => fillDemo("fan")}
-              className="rounded-full bg-[#18201D] px-3 py-1.5 text-xs font-semibold text-[#F2F7F4] transition hover:bg-[#1f2a26] hover:text-[#19C37D]"
+              className="rounded-full border border-[#E3E8EC] bg-[#F4F6F8] px-3 py-1.5 text-xs font-semibold text-[#111827] transition hover:border-[#007A5A] hover:bg-[#E6F4EF] hover:text-[#044A39]"
             >
               Demo Fan
             </button>
             <button
               type="button"
               onClick={() => fillDemo("admin")}
-              className="rounded-full bg-[#18201D] px-3 py-1.5 text-xs font-semibold text-[#F2F7F4] transition hover:bg-[#1f2a26] hover:text-[#F59E0B]"
+              className="rounded-full border border-[#E3E8EC] bg-[#F4F6F8] px-3 py-1.5 text-xs font-semibold text-[#111827] transition hover:border-[#D97706] hover:bg-[#FEF3C7] hover:text-[#92400E]"
             >
               Demo Admin
             </button>

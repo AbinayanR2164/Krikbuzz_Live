@@ -11,17 +11,17 @@ interface BallFeedProps {
 function getBadgeClasses(eventType: string) {
   switch (eventType) {
     case "4":
-      return "bg-[#38BDF8] text-[#0B0F0E]";
+      return "bg-[#1D4ED8] text-white";
     case "6":
-      return "bg-[#F59E0B] text-[#0B0F0E]";
+      return "bg-[#D97706] text-white";
     case "wicket":
-      return "bg-[#F04438] text-white";
+      return "bg-[#DC2626] text-white";
     case "wide":
-      return "bg-[#A78BFA]/20 text-[#D8B4FE]";
+      return "bg-[#EDE9FE] text-[#6D28D9] ring-1 ring-[#DDD6FE]";
     case "dot":
-      return "bg-[#18201D] text-[#9BB0A5]";
+      return "bg-[#EEF1F4] text-[#4B5563]";
     default:
-      return "bg-[#19C37D]/18 text-[#4ADE80]";
+      return "bg-[#E6F4EF] text-[#045C45]";
   }
 }
 
@@ -36,11 +36,11 @@ export function BallFeed({ balls, loading, error, onRetry }: BallFeedProps) {
   return (
     <section
       aria-label="Ball by ball commentary"
-      className="rounded-2xl border border-[var(--line-subtle)] bg-[#121816] p-4 sm:p-5"
+      className="rounded-2xl border border-[#E3E8EC] bg-white p-4 shadow-xs sm:p-5"
     >
-      <div className="flex items-center justify-between border-b border-[var(--line-subtle)] pb-3">
-        <h2 className="text-sm font-bold text-[#F2F7F4]">Ball-by-ball commentary</h2>
-        <span className="text-xs text-[#6C8076] tabular-nums">
+      <div className="flex items-center justify-between border-b border-[#E3E8EC] pb-3">
+        <h2 className="text-sm font-bold text-[#111827]">Ball-by-ball commentary</h2>
+        <span className="text-xs font-medium text-[#6B7280] tabular-nums">
           {balls.length} {balls.length === 1 ? "ball" : "balls"}
         </span>
       </div>
@@ -48,16 +48,16 @@ export function BallFeed({ balls, loading, error, onRetry }: BallFeedProps) {
       {error && (
         <div
           role="alert"
-          className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#F04438]/12 p-3.5 text-xs text-[#FCA5A5]"
+          className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#FEF2F2] p-3.5 text-xs text-[#991B1B] ring-1 ring-[#FECACA]"
         >
           <div className="flex items-center gap-2">
-            <AlertCircle className="h-4 w-4 shrink-0 text-[#F04438]" aria-hidden="true" />
+            <AlertCircle className="h-4 w-4 shrink-0 text-[#DC2626]" aria-hidden="true" />
             <span>{error}</span>
           </div>
           <button
             type="button"
             onClick={onRetry}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#F04438] px-3 py-1 text-xs font-bold text-white hover:bg-[#dc2626]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#DC2626] px-3 py-1 text-xs font-bold text-white hover:bg-[#B91C1C]"
           >
             <RefreshCw className="h-3 w-3" aria-hidden="true" />
             Retry
@@ -66,26 +66,26 @@ export function BallFeed({ balls, loading, error, onRetry }: BallFeedProps) {
       )}
 
       {loading && balls.length === 0 ? (
-        <div className="divide-y divide-[var(--line-subtle)]">
+        <div className="divide-y divide-[#E3E8EC]">
           {Array.from({ length: 5 }).map((_, idx) => (
             <div key={idx} className="flex items-start gap-3.5 py-4">
-              <div className="h-9 w-9 shrink-0 animate-pulse rounded-lg bg-[#18201D]" />
+              <div className="h-9 w-9 shrink-0 animate-pulse rounded-lg bg-[#EEF1F4]" />
               <div className="flex-1 space-y-2">
-                <div className="h-3 w-36 animate-pulse rounded bg-[#18201D]" />
-                <div className="h-4 w-full animate-pulse rounded bg-[#18201D]" />
+                <div className="h-3 w-36 animate-pulse rounded bg-[#EEF1F4]" />
+                <div className="h-4 w-full animate-pulse rounded bg-[#EEF1F4]" />
               </div>
             </div>
           ))}
         </div>
       ) : balls.length === 0 ? (
         <div className="py-12 text-center">
-          <p className="text-sm font-semibold text-[#F2F7F4]">No deliveries yet</p>
-          <p className="mt-1 text-xs text-[#9BB0A5]">
+          <p className="text-sm font-semibold text-[#111827]">No deliveries yet</p>
+          <p className="mt-1 text-xs text-[#6B7280]">
             Live balls stream automatically every 2.5 seconds.
           </p>
         </div>
       ) : (
-        <ul className="divide-y divide-[var(--line-subtle)]" aria-live="polite">
+        <ul className="divide-y divide-[#E3E8EC]" aria-live="polite">
           {balls.map((ball, index) => (
             <li
               key={ball.seq}
@@ -94,7 +94,7 @@ export function BallFeed({ balls, loading, error, onRetry }: BallFeedProps) {
               }`}
             >
               <div className="flex w-10 shrink-0 flex-col items-center gap-1">
-                <span className="text-[11px] font-bold text-[#9BB0A5] tabular-nums">
+                <span className="text-[11px] font-bold text-[#4B5563] tabular-nums">
                   {ball.over - 1}.{ball.ballInOver}
                 </span>
                 <span
@@ -109,14 +109,15 @@ export function BallFeed({ balls, loading, error, onRetry }: BallFeedProps) {
 
               <div className="min-w-0 flex-1 pt-0.5">
                 <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
-                  <span className="font-semibold text-[#9BB0A5]">
-                    {ball.bowler} to <span className="text-[#F2F7F4]">{ball.batter}</span>
+                  <span className="font-medium text-[#6B7280]">
+                    {ball.bowler} to{" "}
+                    <span className="font-semibold text-[#111827]">{ball.batter}</span>
                   </span>
-                  <span className="text-[11px] text-[#6C8076] tabular-nums">
+                  <span className="text-[11px] text-[#6B7280] tabular-nums">
                     {ball.score.runs}/{ball.score.wickets} · #{ball.seq}
                   </span>
                 </div>
-                <p className="mt-1 text-sm leading-relaxed text-[#E3ECE7]">
+                <p className="mt-1 text-sm leading-relaxed text-[#1F2937]">
                   {ball.commentary}
                 </p>
               </div>
