@@ -7,6 +7,7 @@ import { ChatPanel } from "./components/ChatPanel";
 import { EventBurst } from "./components/EventBurst";
 import { Header } from "./components/Header";
 import { IntroSplash } from "./components/IntroSplash";
+import { MatchResultBanner } from "./components/MatchResultBanner";
 import { PlayerModal } from "./components/PlayerModal";
 import { PredictionsPanel } from "./components/PredictionsPanel";
 import { ProfileDrawer } from "./components/ProfileDrawer";
@@ -208,6 +209,12 @@ export default function App() {
         playerName={selectedPlayer}
         balls={balls}
         onClose={() => setSelectedPlayer(null)}
+      />
+
+      <MatchResultBanner
+        latestBall={balls[0] || null}
+        match={match}
+        summaries={summaries}
       />
 
       {toast && (
