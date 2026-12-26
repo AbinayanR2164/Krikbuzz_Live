@@ -396,11 +396,32 @@ router.post("/:id/ask", async (req, res, next) => {
       return res.status(404).json({ error: "Match not found" });
     }
 
-    const balls = await prisma.ball.findMany({
+    const latestBallsDesc = await prisma.ball.findMany({
       where: { matchId },
-      orderBy: { seq: "asc" },
-      take: 500,
+      orderBy: { seq: "desc" },
+      take: 120,
     });
+
+    // Scope Q&A to the current live match (current innings + preceding Innings 1 if in Innings 2)
+    const scopedDesc = [];
+    let phase = match.innings; // 2 -> collect inn 2, then inn 1; 1 -> collect inn 1 only
+    for (const b of latestBallsDesc) {
+      if (phase === 2) {
+        if (b.innings === 2) {
+          scopedDesc.push(b);
+        } else if (b.innings === 1) {
+          phase = 1;
+          scopedDesc.push(b);
+        } else {
+          break;
+        }
+      } else if (b.innings === 1) {
+        scopedDesc.push(b);
+      } else {
+        break;
+      }
+    }
+    const balls = scopedDesc.reverse();
 
     const result = await askTheMatch(parsed.data.question, match, balls);
     return res.json({

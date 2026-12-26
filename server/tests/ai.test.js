@@ -128,4 +128,15 @@ describe("AI grounded stats & guardrails", () => {
     expect(sumAns).toContain("11/1");
     expect(sumAns).toContain("Top scorer: V. Kohli");
   });
+
+  it("handles ordinal specific-event questions accurately (e.g., 7th six in 1st innings)", () => {
+    const stats = computeMatchStats(mockMatch, mockBalls);
+    const firstSix = answerGroundedDeterministic("Who hit the 1st six in first innings?", stats);
+    expect(firstSix).toContain("V. Kohli");
+    expect(firstSix).toContain("1th six");
+
+    const seventhSix = answerGroundedDeterministic("Who hit the 7th six in first innings?", stats);
+    expect(seventhSix).toContain("Only 1 six");
+    expect(seventhSix).toContain("no 7th six");
+  });
 });

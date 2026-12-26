@@ -144,6 +144,16 @@ function computeMatchStats(match, balls) {
       eventType: b.eventType,
       runsScored: b.runsScored,
     })),
+    eventLog: balls
+      .filter((b) => b.eventType === "6" || b.eventType === "4" || b.eventType === "wicket")
+      .map((b) => ({
+        seq: b.seq,
+        innings: b.innings,
+        over: `${b.over - 1}.${b.ballInOver}`,
+        batter: b.batter,
+        bowler: b.bowler,
+        eventType: b.eventType,
+      })),
   };
 }
 
@@ -165,6 +175,42 @@ function answerGroundedDeterministic(question, stats) {
 
   if (stats.totalDeliveriesStored === 0) {
     return "No deliveries have been recorded yet for this match, so I cannot answer that stat yet.";
+  }
+
+  // Ordinal specific-event lookup (e.g. "Who hit the 7th six in first innings?")
+  const ordinalMatch = q.match(/\b(\d+)(?:st|nd|rd|th)\s+(six|sixes|four|fours|wicket|wickets)\b/i);
+  if (ordinalMatch) {
+    const n = Number.parseInt(ordinalMatch[1], 10);
+    const rawKind = ordinalMatch[2].toLowerCase();
+    const kind = rawKind.startsWith("six")
+      ? "6"
+      : rawKind.startsWith("four")
+      ? "4"
+      : "wicket";
+    const kindLabel = kind === "6" ? "six" : kind === "4" ? "four" : "wicket";
+    const innFilter = /\b(first|1st|innings\s*1)\b/i.test(q)
+      ? 1
+      : /\b(second|2nd|innings\s*2)\b/i.test(q)
+      ? 2
+      : null;
+
+    const events = stats.eventLog.filter(
+      (ev) => ev.eventType === kind && (innFilter === null || ev.innings === innFilter)
+    );
+    const scope = innFilter ? `in Innings ${innFilter}` : "in the stored match data";
+
+    if (n < 1 || events.length < n) {
+      return `Only ${events.length} ${
+        events.length === 1 ? kindLabel : kindLabel + "s"
+      } ${events.length === 1 ? "has" : "have"} been recorded ${scope}, so there is no ${ordinalMatch[1]}${
+        ordinalMatch[0].match(/st|nd|rd|th/i)?.[0] || "th"
+      } ${kindLabel} yet.`;
+    }
+    const hit = events[n - 1];
+    if (kind === "wicket") {
+      return `${hit.bowler} took the ${n}th wicket ${scope} (dismissing ${hit.batter} at ${hit.over} ov, seq #${hit.seq}).`;
+    }
+    return `${hit.batter} hit the ${n}th ${kindLabel} ${scope} off ${hit.bowler} at ${hit.over} ov (seq #${hit.seq}).`;
   }
 
   if (/\b(top\s+scorer|highest\s+scorer|most\s+runs|leading\s+scorer|who.*scored.*most)\b/i.test(q)) {
