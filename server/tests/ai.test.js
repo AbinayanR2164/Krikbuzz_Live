@@ -113,4 +113,19 @@ describe("AI grounded stats & guardrails", () => {
     const salaryAns = answerGroundedDeterministic("What is Kohli's auction salary?", stats);
     expect(salaryAns.toLowerCase()).toContain("not available");
   });
+
+  it("answers custom player, last ball, and match summary questions", () => {
+    const stats = computeMatchStats(mockMatch, mockBalls);
+    const kohliAns = answerGroundedDeterministic("How many runs did Kohli score?", stats);
+    expect(kohliAns).toContain("V. Kohli");
+    expect(kohliAns).toContain("10 runs");
+
+    const starcAns = answerGroundedDeterministic("How many wickets did Starc take?", stats);
+    expect(starcAns).toContain("M. Starc");
+    expect(starcAns).toContain("1 wicket");
+
+    const sumAns = answerGroundedDeterministic("Summarize the match situation", stats);
+    expect(sumAns).toContain("11/1");
+    expect(sumAns).toContain("Top scorer: V. Kohli");
+  });
 });

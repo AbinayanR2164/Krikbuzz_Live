@@ -31,21 +31,29 @@ async function callLlm(prompt, { maxTokens = 140, temperature = 0.2, timeoutMs =
       return data?.choices?.[0]?.message?.content?.trim() || null;
     }
 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(
-      apiKey
-    )}`;
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { temperature, maxOutputTokens: maxTokens },
-      }),
-      signal: controller.signal,
-    });
-    if (!res.ok) return null;
-    const data = await res.json();
-    return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
+    const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+    for (const model of models) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
+        apiKey
+      )}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature, maxOutputTokens: maxTokens },
+        }),
+        signal: controller.signal,
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+        if (text) return text;
+      } else {
+        console.warn(`[AI] Gemini ${model} HTTP ${res.status}`);
+      }
+    }
+    return null;
   } catch {
     return null;
   } finally {
@@ -183,6 +191,65 @@ function answerGroundedDeterministic(question, stats) {
 
   if (/\b(wide|wides|extra|extras)\b/i.test(q)) {
     return `There have been ${stats.totalWides} ${stats.totalWides === 1 ? "wide" : "wides"} recorded in the stored match data.`;
+  }
+
+  // Specific player lookup (matches last name or full name, e.g., "Kohli", "Bumrah", "R. Sharma")
+  const matchedBatter = stats.batters.find((b) => {
+    const lower = b.name.toLowerCase();
+    const last = lower.split(".").pop().trim();
+    return q.includes(lower) || (last.length >= 4 && q.includes(last));
+  });
+  const matchedBowler = stats.bowlers.find((bw) => {
+    const lower = bw.name.toLowerCase();
+    const last = lower.split(".").pop().trim();
+    return q.includes(lower) || (last.length >= 4 && q.includes(last));
+  });
+
+  if (matchedBatter && /\b(run|runs|score|scored|batting|bat|sr|strike|four|fours|six|sixes|ball|balls)\b/i.test(q)) {
+    return `${matchedBatter.name} has scored ${matchedBatter.runs} runs off ${matchedBatter.balls} balls (${matchedBatter.fours} fours, ${matchedBatter.sixes} sixes, SR ${matchedBatter.strikeRate}) in the stored match data.`;
+  }
+  if (matchedBowler && /\b(wicket|wickets|bowl|bowled|bowling|economy|econ|conced|over|overs|figure)\b/i.test(q)) {
+    return `${matchedBowler.name} has taken ${matchedBowler.wickets} ${
+      matchedBowler.wickets === 1 ? "wicket" : "wickets"
+    } for ${matchedBowler.runsConceded} runs (Econ ${matchedBowler.economy}) in the stored match data.`;
+  }
+  if (matchedBatter) {
+    return `${matchedBatter.name}: ${matchedBatter.runs} runs off ${matchedBatter.balls} balls (${matchedBatter.fours} fours, ${matchedBatter.sixes} sixes, SR ${matchedBatter.strikeRate}).`;
+  }
+  if (matchedBowler) {
+    return `${matchedBowler.name}: ${matchedBowler.wickets} ${
+      matchedBowler.wickets === 1 ? "wicket" : "wickets"
+    } for ${matchedBowler.runsConceded} runs (Econ ${matchedBowler.economy}).`;
+  }
+
+  // Last ball / recent delivery summary
+  if (/\b(last\s+ball|latest\s+ball|previous\s+ball|recent|just\s+happened)\b/i.test(q)) {
+    const lb = stats.recentBalls[stats.recentBalls.length - 1];
+    if (lb) {
+      return `Last ball (${lb.over}): ${lb.bowler} to ${lb.batter} — ${lb.eventType} (${lb.runsScored} ${
+        lb.runsScored === 1 ? "run" : "runs"
+      }). ${stats.battingTeam} are ${stats.currentScore} (${stats.overs} ov).`;
+    }
+  }
+
+  // Match summary / situation / who is winning
+  if (/\b(summary|summarize|situation|update|winning|ahead|chase|how.*going|match\s+status|state)\b/i.test(q)) {
+    const targetText = stats.target
+      ? ` Chasing ${stats.target}, they need ${Math.max(0, stats.target - stats.runs)} more runs.`
+      : "";
+    const topBat = stats.topScorer ? ` Top scorer: ${stats.topScorer.name} (${stats.topScorer.runs}).` : "";
+    const topBowl = stats.topBowler ? ` Top bowler: ${stats.topBowler.name} (${stats.topBowler.wickets} wkts).` : "";
+    return `${stats.battingTeam} are ${stats.currentScore} in ${stats.overs} overs (Innings ${stats.innings}, CRR ${stats.runRate}).${targetText}${topBat}${topBowl}`;
+  }
+
+  // Batter / bowler list questions
+  if (/\b(who.*bat|batters|batsmen|batting\s+card)\b/i.test(q)) {
+    const list = stats.batters.slice(0, 4).map((b) => `${b.name} ${b.runs}(${b.balls})`).join(", ");
+    return list ? `Top batters in stored data: ${list}.` : "No batting data yet.";
+  }
+  if (/\b(who.*bowl|bowlers|bowling\s+card)\b/i.test(q)) {
+    const list = stats.bowlers.slice(0, 4).map((bw) => `${bw.name} ${bw.wickets}/${bw.runsConceded}`).join(", ");
+    return list ? `Top bowlers in stored data: ${list}.` : "No bowling data yet.";
   }
 
   if (/\b(score|overs|run\s+rate|crr|target|status|standing)\b/i.test(q)) {
