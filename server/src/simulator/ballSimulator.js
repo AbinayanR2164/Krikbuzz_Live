@@ -202,10 +202,9 @@ async function simulateOneBall(matchId = "demo") {
 
   matchEvents.emit("ball", payload);
 
-  // Fire-and-forget AI commentary enhancement on key deliveries (4, 6, wicket)
-  // so the 2.5s simulator stays well within free-tier LLM rate limits
-  const isKeyEvent = event.eventType === "4" || event.eventType === "6" || event.eventType === "wicket";
-  if (isKeyEvent && config.llmApiKey && !config.llmApiKey.startsWith("your_")) {
+  // Fire-and-forget AI commentary enhancement for every delivery. The live ball
+  // is broadcast first, so an LLM timeout never stalls the score feed.
+  if (config.llmApiKey && !config.llmApiKey.startsWith("your_")) {
     generateAiBallCommentary(payload)
       .then(async (aiLine) => {
         if (!aiLine) return;

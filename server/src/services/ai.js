@@ -182,10 +182,12 @@ function formatOrdinal(n) {
 }
 
 function answerOrdinalEvent(q, stats) {
-  const ordinalMatch = q.match(/\b(\d+)(?:st|nd|rd|th)\s+(six|sixes|four|fours|wicket|wickets)\b/i);
+  const ordinalMatch = q.match(/\b(\d+)(?:st|nd|rd|th)\s+(six|sixes|four|fours|wicket|wickets)\b/i)
+    || q.match(/\b(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\s+(six|sixes|four|fours|wicket|wickets)\b/i);
   if (!ordinalMatch) return null;
 
-  const n = Number.parseInt(ordinalMatch[1], 10);
+  const ordinalNumbers = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10 };
+  const n = Number.parseInt(ordinalMatch[1], 10) || ordinalNumbers[ordinalMatch[1].toLowerCase()];
   const rawKind = ordinalMatch[2].toLowerCase();
   const kind = rawKind.startsWith("six")
     ? "6"
@@ -246,7 +248,13 @@ function answerGroundedDeterministic(question, stats) {
     } for ${bw.runsConceded} runs (Econ ${bw.economy}).`;
   }
 
-  if (/\b(six|sixes|6s)\b/i.test(q)) {
+  const asksFours = /\b(four|fours|4s|4)\b/i.test(q);
+  const asksSixes = /\b(six|sixes|6s|6)\b/i.test(q);
+  if (asksFours && asksSixes) {
+    return `There have been ${stats.totalFours} ${stats.totalFours === 1 ? "four" : "fours"} and ${stats.totalSixes} ${stats.totalSixes === 1 ? "six" : "sixes"} in the stored match data.`;
+  }
+
+  if (asksSixes) {
     return `There have been ${stats.totalSixes} ${stats.totalSixes === 1 ? "six" : "sixes"} recorded in the stored match data so far.`;
   }
 
@@ -352,21 +360,7 @@ async function askTheMatch(question, match, balls) {
     };
   }
 
-  const prompt = [
-    "You are Krikbuzz Live's cricket analyst.",
-    "STRICT RULES:",
-    "1. Answer in 1-2 short sentences using ONLY the JSON match data below.",
-    "2. NEVER invent a number, player, venue, weather, or fact not in the JSON.",
-    "3. If the JSON data cannot answer the question, reply exactly: 'I cannot answer that from the stored match data.'",
-    `Question: ${JSON.stringify(question)}`,
-    `Match JSON: ${JSON.stringify(stats)}`,
-  ].join("\n");
-
-  const llmAnswer = await callLlm(prompt, { maxTokens: 120, temperature: 0, timeoutMs: 4500 });
-  if (llmAnswer) {
-    return { answer: llmAnswer, grounded: true, source: config.llmApiKey.startsWith("gsk_") ? "groq" : "gemini" };
-  }
-
+  // Resolve from the ball log. Never label an LLM-generated claim as grounded.
   return {
     answer: answerGroundedDeterministic(question, stats),
     grounded: true,

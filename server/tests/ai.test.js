@@ -139,4 +139,12 @@ describe("AI grounded stats & guardrails", () => {
     expect(seventhSix).toContain("Only 1 six");
     expect(seventhSix).toContain("no 7th six");
   });
+
+  it("understands word ordinals and combined boundary counts", () => {
+    const stats = computeMatchStats(mockMatch, mockBalls);
+    const thirdFour = answerGroundedDeterministic("Who hit the third four?", stats);
+    expect(thirdFour).toContain("Only 1 four");
+    const boundaries = answerGroundedDeterministic("Till now how many 4 and 6?", stats);
+    expect(boundaries).toContain("1 four and 1 six");
+  });
 });

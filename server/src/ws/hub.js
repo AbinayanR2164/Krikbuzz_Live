@@ -124,21 +124,21 @@ function attachWebSocketHub(httpServer) {
     try {
       // Send missed balls IN ORDER before flushing any live buffered balls
       if (hasSince) {
-        const missedBalls = await prisma.ball.findMany({
-          where: {
-            matchId,
-            seq: { gt: sinceSeq },
-          },
-          orderBy: { seq: "asc" },
-          take: 500,
-        });
-
-        for (const ball of missedBalls) {
-          if (ws.readyState !== WebSocket.OPEN) break;
-          if (ball.seq > ws._lastSentSeq) {
-            safeSend(ws, formatBallMessage(ball));
-            ws._lastSentSeq = ball.seq;
+        // Page replay so a long outage cannot silently truncate catch-up at 500 balls.
+        while (ws.readyState === WebSocket.OPEN) {
+          const missedBalls = await prisma.ball.findMany({
+            where: { matchId, seq: { gt: ws._lastSentSeq } },
+            orderBy: { seq: "asc" },
+            take: 500,
+          });
+          if (missedBalls.length === 0) break;
+          for (const ball of missedBalls) {
+            if (ball.seq > ws._lastSentSeq) {
+              safeSend(ws, formatBallMessage(ball));
+              ws._lastSentSeq = ball.seq;
+            }
           }
+          if (missedBalls.length < 500) break;
         }
       } else {
         const match = await prisma.match.findUnique({ where: { id: matchId } });
