@@ -166,6 +166,58 @@ const UNANSWERABLE_PATTERNS = [
   /\b(president|prime\s+minister|recipe|movie|coding|stock|bitcoin)\b/i,
 ];
 
+function formatOrdinal(n) {
+  const mod100 = n % 100;
+  if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
+  switch (n % 10) {
+    case 1:
+      return `${n}st`;
+    case 2:
+      return `${n}nd`;
+    case 3:
+      return `${n}rd`;
+    default:
+      return `${n}th`;
+  }
+}
+
+function answerOrdinalEvent(q, stats) {
+  const ordinalMatch = q.match(/\b(\d+)(?:st|nd|rd|th)\s+(six|sixes|four|fours|wicket|wickets)\b/i);
+  if (!ordinalMatch) return null;
+
+  const n = Number.parseInt(ordinalMatch[1], 10);
+  const rawKind = ordinalMatch[2].toLowerCase();
+  const kind = rawKind.startsWith("six")
+    ? "6"
+    : rawKind.startsWith("four")
+    ? "4"
+    : "wicket";
+  const kindLabel = kind === "6" ? "six" : kind === "4" ? "four" : "wicket";
+  const innFilter = /\b(first|1st|innings\s*1)\b/i.test(q)
+    ? 1
+    : /\b(second|2nd|innings\s*2)\b/i.test(q)
+    ? 2
+    : null;
+
+  const events = stats.eventLog.filter(
+    (ev) => ev.eventType === kind && (innFilter === null || ev.innings === innFilter)
+  );
+  const scope = innFilter ? `in Innings ${innFilter}` : "in the stored match data";
+
+  if (n < 1 || events.length < n) {
+    return `Only ${events.length} ${
+      events.length === 1 ? kindLabel : kindLabel + "s"
+    } ${events.length === 1 ? "has" : "have"} been recorded ${scope}, so there is no ${formatOrdinal(
+      n
+    )} ${kindLabel} yet.`;
+  }
+  const hit = events[n - 1];
+  if (kind === "wicket") {
+    return `${hit.bowler} took the ${formatOrdinal(n)} wicket ${scope} (dismissing ${hit.batter} at ${hit.over} ov, seq #${hit.seq}).`;
+  }
+  return `${hit.batter} hit the ${formatOrdinal(n)} ${kindLabel} ${scope} off ${hit.bowler} at ${hit.over} ov (seq #${hit.seq}).`;
+}
+
 function answerGroundedDeterministic(question, stats) {
   const q = question.trim().toLowerCase();
 
@@ -177,41 +229,8 @@ function answerGroundedDeterministic(question, stats) {
     return "No deliveries have been recorded yet for this match, so I cannot answer that stat yet.";
   }
 
-  // Ordinal specific-event lookup (e.g. "Who hit the 7th six in first innings?")
-  const ordinalMatch = q.match(/\b(\d+)(?:st|nd|rd|th)\s+(six|sixes|four|fours|wicket|wickets)\b/i);
-  if (ordinalMatch) {
-    const n = Number.parseInt(ordinalMatch[1], 10);
-    const rawKind = ordinalMatch[2].toLowerCase();
-    const kind = rawKind.startsWith("six")
-      ? "6"
-      : rawKind.startsWith("four")
-      ? "4"
-      : "wicket";
-    const kindLabel = kind === "6" ? "six" : kind === "4" ? "four" : "wicket";
-    const innFilter = /\b(first|1st|innings\s*1)\b/i.test(q)
-      ? 1
-      : /\b(second|2nd|innings\s*2)\b/i.test(q)
-      ? 2
-      : null;
-
-    const events = stats.eventLog.filter(
-      (ev) => ev.eventType === kind && (innFilter === null || ev.innings === innFilter)
-    );
-    const scope = innFilter ? `in Innings ${innFilter}` : "in the stored match data";
-
-    if (n < 1 || events.length < n) {
-      return `Only ${events.length} ${
-        events.length === 1 ? kindLabel : kindLabel + "s"
-      } ${events.length === 1 ? "has" : "have"} been recorded ${scope}, so there is no ${ordinalMatch[1]}${
-        ordinalMatch[0].match(/st|nd|rd|th/i)?.[0] || "th"
-      } ${kindLabel} yet.`;
-    }
-    const hit = events[n - 1];
-    if (kind === "wicket") {
-      return `${hit.bowler} took the ${n}th wicket ${scope} (dismissing ${hit.batter} at ${hit.over} ov, seq #${hit.seq}).`;
-    }
-    return `${hit.batter} hit the ${n}th ${kindLabel} ${scope} off ${hit.bowler} at ${hit.over} ov (seq #${hit.seq}).`;
-  }
+  const ordinalAns = answerOrdinalEvent(q, stats);
+  if (ordinalAns) return ordinalAns;
 
   if (/\b(top\s+scorer|highest\s+scorer|most\s+runs|leading\s+scorer|who.*scored.*most)\b/i.test(q)) {
     if (!stats.topScorer) return "I don't have enough batter data yet to identify the top scorer.";
@@ -320,6 +339,16 @@ async function askTheMatch(question, match, balls) {
         "I can only answer using the stored ball-by-ball data for this match, and that information is not available in the match data.",
       grounded: true,
       source: "guardrail",
+    };
+  }
+
+  // Exact deterministic answer for ordinal event lookups (1st/2nd/3rd six, four, wicket)
+  const ordinalAns = answerOrdinalEvent(question.trim().toLowerCase(), stats);
+  if (ordinalAns) {
+    return {
+      answer: ordinalAns,
+      grounded: true,
+      source: "grounded-event-log",
     };
   }
 

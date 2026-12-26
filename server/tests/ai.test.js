@@ -133,7 +133,7 @@ describe("AI grounded stats & guardrails", () => {
     const stats = computeMatchStats(mockMatch, mockBalls);
     const firstSix = answerGroundedDeterministic("Who hit the 1st six in first innings?", stats);
     expect(firstSix).toContain("V. Kohli");
-    expect(firstSix).toContain("1th six");
+    expect(firstSix).toContain("1st six");
 
     const seventhSix = answerGroundedDeterministic("Who hit the 7th six in first innings?", stats);
     expect(seventhSix).toContain("Only 1 six");
