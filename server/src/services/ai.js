@@ -31,7 +31,7 @@ async function callLlm(prompt, { maxTokens = 140, temperature = 0.2, timeoutMs =
       return data?.choices?.[0]?.message?.content?.trim() || null;
     }
 
-    const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+    const models = ["gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-flash-latest"];
     for (const model of models) {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
         apiKey
