@@ -242,7 +242,7 @@ function answerGroundedDeterministic(question, stats) {
   const ordinalAns = answerOrdinalEvent(q, stats);
   if (ordinalAns) return ordinalAns;
 
-  if (/\b(top\s+scorer|highest\s+scorer|most\s+runs|leading\s+scorer|who.*scored.*most)\b/i.test(q)) {
+  if (/\b(top\s+scorer|highest\s+scorer|highest\s+score|most\s+runs|leading\s+scorer|top\s+batter|best\s+scorer|who.*scored.*most|batter.*highest.*score)\b/i.test(q)) {
     if (!stats.topScorer) return "I don't have enough batter data yet to identify the top scorer.";
     const s = stats.topScorer;
     const fours = `${s.fours} ${s.fours === 1 ? "four" : "fours"}`;

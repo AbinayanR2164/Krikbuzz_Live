@@ -105,6 +105,10 @@ describe("AI grounded stats & guardrails", () => {
     expect(ans).toContain("V. Kohli");
     expect(ans).toContain("10 runs");
 
+    const highest = answerGroundedDeterministic("Tell me the batter with the highest score so far.", stats);
+    expect(highest).toContain("V. Kohli");
+    expect(highest).toContain("10 runs");
+
     const sixAns = answerGroundedDeterministic("How many sixes?", stats);
     expect(sixAns).toContain("1 six");
   });
