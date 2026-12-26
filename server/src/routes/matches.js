@@ -334,6 +334,13 @@ router.post("/:id/chat", requireAuth, async (req, res, next) => {
 
     const { text } = parsed.data;
     const modResult = await moderateMessage(text);
+    if (modResult.unavailable) {
+      return res.status(503).json({
+        error: modResult.reason,
+        moderated: false,
+        source: modResult.source,
+      });
+    }
     if (modResult.blocked) {
       await prisma.chatMessage.create({
         data: {

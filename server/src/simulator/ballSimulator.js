@@ -231,7 +231,7 @@ async function simulateOneBall(matchId = "demo") {
       .findMany({
         where: { matchId: payload.matchId, seq: { lte: result.ball.seq } },
         orderBy: { seq: "desc" },
-        take: 60,
+        take: 500,
       })
       .then(async (recentBalls) => {
         // Take only the contiguous balls from the just-completed innings
@@ -242,7 +242,7 @@ async function simulateOneBall(matchId = "demo") {
         }
         const inningsBalls = inningsBallsDesc.reverse();
         const highlights = await generateInningsSummary(
-          { ...result.match, battingTeam: payload.matchState ? result.match.bowlingTeam : result.match.battingTeam },
+          { ...result.match, battingTeam: result.match.bowlingTeam },
           finishedInnings,
           inningsBalls
         );

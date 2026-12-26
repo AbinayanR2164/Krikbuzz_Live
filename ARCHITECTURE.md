@@ -49,10 +49,11 @@ flowchart LR
 - On the client (`useMatchSocket.ts`), balls are stored in a `Map<number, BallMessage>` keyed by `seq`, guaranteeing **strict order and zero duplicates** even under rapid reconnects.
 
 ### 2. How We Stop the AI From Inventing Stats
-- **Pre-LLM Guardrail:** Out-of-scope questions (weather, stadium, toss, salary, future predictions) are refused **before** calling any LLM.
-- **Authoritative Aggregation:** `computeMatchStats()` calculates exact batter runs/SR, bowler wickets/economy, boundaries, and extras purely from stored `Ball` rows.
-- **Strict Grounding Prompt + Fallback:** The LLM only receives that computed JSON snapshot with `temperature: 0` and strict instructions never to invent numbers. If the LLM key is absent, times out, or fails, a deterministic grounded answer engine answers from the exact same computed stats.
-- **Non-blocking Commentary:** Balls emit immediately with fast template commentary; AI commentary upgrades run asynchronously without blocking the 2.5s simulator loop or delaying WS fan-out.
+- **Pre-LLM Guardrail:** Out-of-scope questions (weather, venue, prior-match history, toss, salary, future predictions) are refused before calling any LLM.
+- **Authoritative Aggregation:** `computeMatchStats()` calculates batter runs/SR, bowler wickets/economy, boundaries, and extras from stored `Ball` rows, with questions scoped to a named innings when possible.
+- **Intent Classification, Data Answers:** Gemini/Groq maps unfamiliar wording to a small allowed scorecard intent. The server renders the response using the corresponding database facts; the model never supplies player names or numbers. If classification is unavailable or unsupported, the server returns its grounded fallback/refusal.
+- **Validated Commentary:** Balls emit immediately with template commentary. A non-blocking model upgrade is accepted only when it stays within 18 words, names the recorded batter and bowler, and uses numbers present in that delivery's data.
+- **Factual Summaries:** The model chooses three highlight categories; the server renders each highlight from computed innings stats. Summary totals are taken from the completed innings' last ball, not the reset live scoreboard.
 
 ### 3. What Breaks First at 100,000 Fans (and How to Scale)
 1. **Single Node.js Process WS Fan-Out & Memory:** Holding 100k concurrent TCP/WebSocket connections in one container hits file descriptor limits, memory pressure, and event-loop broadcast latency.
@@ -61,8 +62,8 @@ flowchart LR
    - *Fix:* Cache the latest 500 balls in a **Redis ring buffer / sorted set**, add jittered exponential backoff on client reconnects (already implemented), and route DB reads through PgBouncer + read replicas.
 3. **In-Memory Chat Rate Limiter:** Our current sliding-window limiter is per-process.
    - *Fix:* Move rate-limit counters to **Redis** (`INCR` + `EXPIRE` or Lua sliding window) so the 5 msgs / 10s limit is global across all instances.
-4. **LLM API Rate Limits:** Calling an LLM for every single ball or simultaneous fan question throttles quickly.
-   - *Fix:* Generate ball commentary **once** per delivery (never per fan), cache popular `/ask` responses briefly, and keep deterministic fallbacks ready.
+4. **LLM API Rate Limits:** Calling an LLM for every delivery, moderation request, summary, or unusual fan question can throttle quickly.
+   - *Fix:* Commentary is generated once per delivery (never per fan); question classification and summary highlight selection use compact prompts. Deterministic answers remain available when those calls fail. Configured chat moderation returns `503` rather than accepting an unmoderated message when its provider is unavailable.
 
 ---
 

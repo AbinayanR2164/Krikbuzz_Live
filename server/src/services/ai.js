@@ -26,7 +26,10 @@ async function callLlm(prompt, { maxTokens = 140, temperature = 0.2, timeoutMs =
         }),
         signal: controller.signal,
       });
-      if (!res.ok) return null;
+      if (!res.ok) {
+        console.warn(`[AI] Groq request failed with HTTP ${res.status}`);
+        return null;
+      }
       const data = await res.json();
       return data?.choices?.[0]?.message?.content?.trim() || null;
     }
@@ -51,10 +54,12 @@ async function callLlm(prompt, { maxTokens = 140, temperature = 0.2, timeoutMs =
         if (text) return text;
       } else {
         console.warn(`[AI] Gemini ${model} HTTP ${res.status}`);
+        if ([400, 401, 403, 429].includes(res.status)) break;
       }
     }
     return null;
-  } catch {
+  } catch (err) {
+    console.warn(`[AI] ${apiKey.startsWith("gsk_") ? "Groq" : "Gemini"} request failed (${err.name || "request error"})`);
     return null;
   } finally {
     clearTimeout(timeout);
@@ -159,6 +164,8 @@ function computeMatchStats(match, balls) {
 
 // Strict refusal check for questions outside stored ball data
 const UNANSWERABLE_PATTERNS = [
+  /\b(last|previous|prior|earlier)\s+(match|game|fixture)\b/i,
+  /\b(previous|prior|earlier)\s+(tournament|series)\b/i,
   /\b(weather|rain|temperature|forecast|humidity)\b/i,
   /\b(pitch|stadium|ground|crowd|attendance|ticket|venue|umpire|referee)\b/i,
   /\b(toss|coach|owner|salary|auction|price|jersey|sponsor|net\s+worth|age|height|birthday)\b/i,
@@ -207,8 +214,9 @@ function answerOrdinalEvent(q, stats) {
   const scope = innFilter ? `in Innings ${innFilter}` : "in the stored match data";
 
   if (n < 1 || events.length < n) {
+    const pluralKind = kind === "6" ? "sixes" : kind === "4" ? "fours" : "wickets";
     return `Only ${events.length} ${
-      events.length === 1 ? kindLabel : kindLabel + "s"
+      events.length === 1 ? kindLabel : pluralKind
     } ${events.length === 1 ? "has" : "have"} been recorded ${scope}, so there is no ${formatOrdinal(
       n
     )} ${kindLabel} yet.`;
@@ -237,7 +245,9 @@ function answerGroundedDeterministic(question, stats) {
   if (/\b(top\s+scorer|highest\s+scorer|most\s+runs|leading\s+scorer|who.*scored.*most)\b/i.test(q)) {
     if (!stats.topScorer) return "I don't have enough batter data yet to identify the top scorer.";
     const s = stats.topScorer;
-    return `${s.name} is the top scorer in the stored match data with ${s.runs} runs off ${s.balls} balls (${s.fours} fours, ${s.sixes} sixes, SR ${s.strikeRate}).`;
+    const fours = `${s.fours} ${s.fours === 1 ? "four" : "fours"}`;
+    const sixes = `${s.sixes} ${s.sixes === 1 ? "six" : "sixes"}`;
+    return `${s.name} is the top scorer in the stored match data with ${s.runs} runs off ${s.balls} balls (${fours}, ${sixes}, SR ${s.strikeRate}).`;
   }
 
   if (/\b(most\s+wickets|top\s+bowler|best\s+bowler|leading\s+wicket|who.*took.*wicket)\b/i.test(q)) {
@@ -250,15 +260,20 @@ function answerGroundedDeterministic(question, stats) {
 
   const asksFours = /\b(four|fours|4s|4)\b/i.test(q);
   const asksSixes = /\b(six|sixes|6s|6)\b/i.test(q);
-  if (asksFours && asksSixes) {
+  const namesBatter = stats.batters.some((b) => {
+    const fullName = b.name.toLowerCase();
+    const surname = fullName.split(".").pop().trim();
+    return q.includes(fullName) || (surname.length >= 4 && q.includes(surname));
+  });
+  if (!namesBatter && asksFours && asksSixes) {
     return `There have been ${stats.totalFours} ${stats.totalFours === 1 ? "four" : "fours"} and ${stats.totalSixes} ${stats.totalSixes === 1 ? "six" : "sixes"} in the stored match data.`;
   }
 
-  if (asksSixes) {
+  if (!namesBatter && asksSixes) {
     return `There have been ${stats.totalSixes} ${stats.totalSixes === 1 ? "six" : "sixes"} recorded in the stored match data so far.`;
   }
 
-  if (/\b(four|fours|4s|boundar)\b/i.test(q)) {
+  if (!namesBatter && /\b(four|fours|4s|4|boundar)\b/i.test(q)) {
     return `There have been ${stats.totalFours} ${stats.totalFours === 1 ? "four" : "fours"} and ${stats.totalSixes} ${stats.totalSixes === 1 ? "six" : "sixes"} in the stored match data.`;
   }
 
@@ -337,8 +352,102 @@ function answerGroundedDeterministic(question, stats) {
   return "I don't have enough specific data in this match's stored records to answer that reliably. Try asking about the score, top scorer, top bowler, fours, sixes, or wickets.";
 }
 
-async function askTheMatch(question, match, balls) {
-  const stats = computeMatchStats(match, balls);
+const QUESTION_INTENTS = new Set([
+  "top_scorer", "top_bowler", "fours", "sixes", "boundaries", "score",
+  "last_ball", "summary", "wickets", "batters", "bowlers", "player_batting",
+  "player_bowling", "ordinal_event", "unsupported",
+]);
+
+async function classifyMatchQuestion(question, stats, llmCall = callLlm) {
+  const playerNames = [...new Set([
+    ...stats.batters.map((player) => player.name),
+    ...stats.bowlers.map((player) => player.name),
+  ])];
+  const prompt = [
+    "Classify this question about a live cricket scorecard.",
+    "Return ONLY JSON: {\"intent\": string, \"playerName\": string|null, \"eventKind\": \"four\"|\"six\"|\"wicket\"|null, \"ordinal\": integer|null, \"innings\": 1|2|null}.",
+    `intent must be one of: ${Array.from(QUESTION_INTENTS).join(", ")}.`,
+    "Use playerName exactly as it appears in the allowed player list. Choose unsupported when the scorecard cannot answer.",
+    `Allowed players: ${JSON.stringify(playerNames)}`,
+    `Current innings: ${stats.innings}`,
+    `Question: ${JSON.stringify(question)}`,
+  ].join("\n");
+  const raw = await llmCall(prompt, { maxTokens: 100, temperature: 0, timeoutMs: 3500 });
+  if (!raw) return null;
+  try {
+    const json = raw.match(/\{[\s\S]*\}/)?.[0];
+    if (!json) return null;
+    const intent = JSON.parse(json);
+    if (!QUESTION_INTENTS.has(intent.intent)) return null;
+    return intent;
+  } catch {
+    console.warn("[AI] Question classifier returned invalid JSON");
+    return null;
+  }
+}
+
+function answerClassifiedQuestion(intent, stats) {
+  const canonicalQuestions = {
+    top_scorer: "Who is the top scorer?",
+    top_bowler: "Who took the most wickets?",
+    fours: "How many fours?",
+    sixes: "How many sixes?",
+    boundaries: "How many fours and sixes?",
+    score: "What is the current score?",
+    last_ball: "What happened on the last ball?",
+    summary: "Summarize the match situation",
+    wickets: "How many wickets?",
+    batters: "Who are the batters?",
+    bowlers: "Who are the bowlers?",
+  };
+  if (intent.intent === "ordinal_event") {
+    const ordinal = Number(intent.ordinal);
+    const kind = intent.eventKind;
+    const innings = intent.innings === 1 || intent.innings === 2 ? ` innings ${intent.innings}` : "";
+    if (!Number.isInteger(ordinal) || ordinal < 1 || ordinal > 100 || !["four", "six", "wicket"].includes(kind)) return null;
+    return answerOrdinalEvent(`${ordinal}th ${kind}${innings}`, stats);
+  }
+  if (intent.intent === "player_batting" || intent.intent === "player_bowling") {
+    const list = intent.intent === "player_batting" ? stats.batters : stats.bowlers;
+    const player = list.find((item) => item.name.toLowerCase() === String(intent.playerName || "").toLowerCase());
+    if (!player) return null;
+    if (intent.intent === "player_batting") {
+      const fours = `${player.fours} ${player.fours === 1 ? "four" : "fours"}`;
+      const sixes = `${player.sixes} ${player.sixes === 1 ? "six" : "sixes"}`;
+      return `${player.name} has scored ${player.runs} runs off ${player.balls} balls (${fours}, ${sixes}, SR ${player.strikeRate}) in the stored match data.`;
+    }
+    return `${player.name} has taken ${player.wickets} ${player.wickets === 1 ? "wicket" : "wickets"} for ${player.runsConceded} runs (Econ ${player.economy}) in the stored match data.`;
+  }
+  const normalized = canonicalQuestions[intent.intent];
+  return normalized ? answerGroundedDeterministic(normalized, stats) : null;
+}
+
+function getQuestionInnings(question) {
+  if (/\b(first|1st)\s+innings\b|\binnings?\s*1\b/i.test(question)) return 1;
+  if (/\b(second|2nd)\s+innings\b|\binnings?\s*2\b/i.test(question)) return 2;
+  return null;
+}
+
+function statsForQuestion(match, balls, question) {
+  const innings = getQuestionInnings(question);
+  if (!innings) return computeMatchStats(match, balls);
+  const inningsBalls = balls.filter((ball) => ball.innings === innings);
+  const lastBall = inningsBalls[inningsBalls.length - 1];
+  const [overs = 0, remainingBalls = 0] = (lastBall?.totalOvers || "0.0").split(".").map(Number);
+  const battingTeam = innings === 1 ? (match.teamA || match.battingTeam) : (match.teamB || match.battingTeam);
+  return computeMatchStats({
+    ...match,
+    innings,
+    battingTeam,
+    runs: lastBall?.totalRuns || 0,
+    wickets: lastBall?.totalWickets || 0,
+    legalBalls: overs * 6 + remainingBalls,
+    target: innings === 2 ? match.target : null,
+  }, inningsBalls);
+}
+
+async function askTheMatch(question, match, balls, { classifier = classifyMatchQuestion } = {}) {
+  const stats = statsForQuestion(match, balls, question);
 
   // Hard refusal before calling any LLM so out-of-scope prompts never hallucinate
   if (UNANSWERABLE_PATTERNS.some((re) => re.test(question))) {
@@ -360,9 +469,25 @@ async function askTheMatch(question, match, balls) {
     };
   }
 
-  // Resolve from the ball log. Never label an LLM-generated claim as grounded.
+  // Resolve known questions locally first; use Gemini only to map unfamiliar
+  // wording to a supported scorecard intent. All answer facts still come from DB.
+  const directAnswer = answerGroundedDeterministic(question, stats);
+  if (!directAnswer.startsWith("I don't have enough specific data")) {
+    return { answer: directAnswer, grounded: true, source: "grounded-stats" };
+  }
+
+  const intent = await classifier(question, stats);
+  const classifiedAnswer = intent && answerClassifiedQuestion(intent, stats);
+  if (classifiedAnswer) {
+    return {
+      answer: classifiedAnswer,
+      grounded: true,
+      source: config.llmApiKey.startsWith("gsk_") ? "groq-grounded" : "gemini-grounded",
+    };
+  }
+
   return {
-    answer: answerGroundedDeterministic(question, stats),
+    answer: directAnswer,
     grounded: true,
     source: "grounded-stats",
   };
@@ -385,15 +510,33 @@ async function generateAiBallCommentary(ballPayload) {
 
   const text = await callLlm(prompt, { maxTokens: 50, temperature: 0.4, timeoutMs: 3000 });
   if (!text) return null;
-  // Ensure strictly 1 clean line
-  return text.replace(/\r?\n+/g, " ").replace(/^["']|["']$/g, "").trim();
+  const line = text.replace(/\r?\n+/g, " ").replace(/^["']|["']$/g, "").trim();
+  const wordCount = line.split(/\s+/).filter(Boolean).length;
+  const hasPlayers = [ballPayload.batter, ballPayload.bowler].every((name) =>
+    line.toLowerCase().includes(String(name).toLowerCase())
+  );
+  const allowedNumbers = new Set([
+    String(ballPayload.over - 1), String(ballPayload.ballInOver), String(ballPayload.runsScored),
+    ...Object.values(ballPayload.score || {}).map(String),
+  ]);
+  const numbers = line.match(/\b\d+(?:\.\d+)?\b/g) || [];
+  if (!line || wordCount > 18 || !hasPlayers || numbers.some((n) => !allowedNumbers.has(n))) return null;
+  return line;
 }
 
 // G2: AI innings summary with 3 factual highlights when an innings ends
 async function generateInningsSummary(match, innings, inningsBalls) {
-  const stats = computeMatchStats(match, inningsBalls);
   const lastScore = inningsBalls.length > 0 ? inningsBalls[inningsBalls.length - 1] : null;
   const totalScore = lastScore ? `${lastScore.totalRuns}/${lastScore.totalWickets} (${lastScore.totalOvers} ov)` : "0/0";
+  const [completedOvers = 0, remainingBalls = 0] = (lastScore?.totalOvers || "0.0").split(".").map(Number);
+  const inningsMatch = {
+    ...match,
+    innings,
+    runs: lastScore?.totalRuns || 0,
+    wickets: lastScore?.totalWickets || 0,
+    legalBalls: completedOvers * 6 + remainingBalls,
+  };
+  const stats = computeMatchStats(inningsMatch, inningsBalls);
 
   const fallbackHighlights = [
     `${stats.battingTeam} posted ${totalScore} in Innings ${innings}.`,
@@ -405,9 +548,18 @@ async function generateInningsSummary(match, innings, inningsBalls) {
       : `Total extras: ${stats.totalWides} wides recorded.`,
   ];
 
+  const highlights = {
+    score: fallbackHighlights[0],
+    top_scorer: stats.topScorer ? fallbackHighlights[1] : null,
+    best_bowler: stats.topBowler ? fallbackHighlights[2] : null,
+    boundaries: `${stats.totalFours} fours and ${stats.totalSixes} sixes were hit in the innings.`,
+    wides: `${stats.totalWides} wides were recorded in the innings.`,
+  };
+  const usableKinds = Object.keys(highlights).filter((kind) => highlights[kind]);
   const prompt = [
-    "Return ONLY a JSON array of exactly 3 short factual highlights (strings) summarizing this cricket innings.",
-    "Use ONLY the JSON data below. NEVER invent facts or numbers.",
+    "Choose exactly 3 distinct highlight kinds for this completed cricket innings.",
+    `Return ONLY a JSON array using these kinds: ${usableKinds.join(", ")}.`,
+    "Do not write highlight text or add any numbers; the server will render the selected facts.",
     `Innings ${innings} score: ${totalScore}`,
     `Stats: ${JSON.stringify(stats)}`,
   ].join("\n");
@@ -418,8 +570,12 @@ async function generateInningsSummary(match, innings, inningsBalls) {
       const matchJson = raw.match(/\[[\s\S]*\]/);
       if (matchJson) {
         const arr = JSON.parse(matchJson[0]);
-        if (Array.isArray(arr) && arr.length === 3 && arr.every((x) => typeof x === "string")) {
-          return arr;
+        if (
+          Array.isArray(arr) && arr.length === 3 &&
+          arr.every((kind) => typeof kind === "string" && highlights[kind]) &&
+          new Set(arr).size === 3
+        ) {
+          return arr.map((kind) => highlights[kind]);
         }
       }
     } catch {
@@ -433,6 +589,9 @@ async function generateInningsSummary(match, innings, inningsBalls) {
 module.exports = {
   computeMatchStats,
   answerGroundedDeterministic,
+  answerClassifiedQuestion,
+  classifyMatchQuestion,
+  statsForQuestion,
   askTheMatch,
   generateAiBallCommentary,
   generateInningsSummary,

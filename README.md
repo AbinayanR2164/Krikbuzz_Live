@@ -11,8 +11,8 @@ Built for the **AccioJob Full Stack Developer — Build** challenge.
 - **Native WebSocket Hub (`/ws`):** Broadcasts every ball as raw JSON (`"type": "ball"`, `"seq"`) with **replay buffering** so reconnecting clients receive every missed ball **in order before live ones** with zero duplicates.
 - **Persistent Storage:** **Neon PostgreSQL + Prisma** with database-level unique constraints on `(matchId, seq)` and `(userId, matchId, innings, over)`.
 - **Predictions & Leaderboard:** Over-level predictions (`0-5`, `6-10`, `11+`) locked once the over starts, scored automatically when the over ends (`10` exact / `3` adjacent).
-- **Fan Chat:** Realtime chat with a **5 messages / 10s** sliding-window rate limit (`HTTP 429`) and moderation (`HTTP 422`).
-- **AI Features:** Non-blocking 1-line ball commentary (never stalls the live feed), strictly grounded **"Ask the match"** Q&A with out-of-scope refusal, and **G2** innings summaries (3 highlights).
+- **Fan Chat:** Realtime chat with a **5 messages / 10s** sliding-window rate limit (`HTTP 429`) and moderation (`HTTP 422`); when a configured moderation provider is unavailable, chat returns `HTTP 503` rather than accepting an unchecked message.
+- **AI Features:** Non-blocking one-line commentary requests for every ball, grounded **"Ask the match"** Q&A where Gemini/Groq classifies wording and the server supplies database-backed facts, and **G2** innings summaries with model-selected, server-rendered highlights.
 
 ---
 
@@ -75,7 +75,7 @@ Runs at `http://localhost:5173`.
 
 ### 4. Tests & Contract Verification
 ```bash
-# Unit tests (11 tests: cricket math, rate limit, moderation, AI stats & guardrails)
+# Unit tests (20 tests: cricket math, rate limit, moderation, AI stats & guardrails)
 cd server && npm test
 
 # Live WS replay verifier

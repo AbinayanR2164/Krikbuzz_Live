@@ -1,6 +1,6 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { createRateLimiter } from "../src/middleware/rateLimit.js";
-import { checkRuleBasedModeration } from "../src/services/moderation.js";
+import { checkRuleBasedModeration, moderateMessage } from "../src/services/moderation.js";
 
 describe("chat rate limiter (5 msgs / 10s)", () => {
   it("allows up to 5 messages in 10 seconds and blocks the 6th", () => {
@@ -41,5 +41,16 @@ describe("chat rule-based moderation", () => {
     expect(checkRuleBasedModeration("You are an idiot").blocked).toBe(true);
     expect(checkRuleBasedModeration("what the fuck was that").blocked).toBe(true);
     expect(checkRuleBasedModeration("free crypto double your money").blocked).toBe(true);
+  });
+
+  it("fails closed when the configured LLM moderation provider is unavailable", async () => {
+    const fetchStub = vi.spyOn(globalThis, "fetch").mockResolvedValue({ ok: false, status: 429 });
+    try {
+      const result = await moderateMessage("ordinary cricket message", "test-api-key");
+      expect(result.unavailable).toBe(true);
+      expect(result.source).toBe("moderation-unavailable");
+    } finally {
+      fetchStub.mockRestore();
+    }
   });
 });

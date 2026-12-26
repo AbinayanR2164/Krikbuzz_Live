@@ -18,8 +18,7 @@ function checkRuleBasedModeration(text) {
   return { blocked: false, reason: null, source: "rules" };
 }
 
-async function checkLlmModeration(text) {
-  const apiKey = config.llmApiKey;
+async function checkLlmModeration(text, apiKey = config.llmApiKey) {
   if (!apiKey || apiKey.startsWith("your_")) {
     return null;
   }
@@ -52,11 +51,14 @@ async function checkLlmModeration(text) {
         }),
         signal: controller.signal,
       });
-      if (!res.ok) return null;
+      if (!res.ok) {
+        console.warn(`[Moderation] Groq returned HTTP ${res.status}`);
+        return { unavailable: true };
+      }
       const data = await res.json();
       const raw = data?.choices?.[0]?.message?.content || "";
       const match = raw.match(/\{[\s\S]*\}/);
-      if (!match) return null;
+      if (!match) return { unavailable: true };
       const parsed = JSON.parse(match[0]);
       return {
         blocked: Boolean(parsed.blocked),
@@ -77,31 +79,42 @@ async function checkLlmModeration(text) {
       }),
       signal: controller.signal,
     });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      console.warn(`[Moderation] Gemini returned HTTP ${res.status}`);
+      return { unavailable: true };
+    }
     const data = await res.json();
     const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
     const match = raw.match(/\{[\s\S]*\}/);
-    if (!match) return null;
+    if (!match) return { unavailable: true };
     const parsed = JSON.parse(match[0]);
     return {
       blocked: Boolean(parsed.blocked),
       reason: parsed.reason || "Message flagged by AI moderator.",
       source: "gemini",
     };
-  } catch {
-    return null;
+  } catch (err) {
+    console.warn(`[Moderation] LLM request failed (${err.name || "request error"})`);
+    return { unavailable: true };
   } finally {
     clearTimeout(timeout);
   }
 }
 
-async function moderateMessage(text) {
+async function moderateMessage(text, apiKey = config.llmApiKey) {
   const ruleCheck = checkRuleBasedModeration(text);
   if (ruleCheck.blocked) {
     return ruleCheck;
   }
 
-  const llmCheck = await checkLlmModeration(text);
+  const llmCheck = await checkLlmModeration(text, apiKey);
+  if (llmCheck?.unavailable) {
+    return {
+      unavailable: true,
+      reason: "Chat moderation is temporarily unavailable. Please try again shortly.",
+      source: "moderation-unavailable",
+    };
+  }
   if (llmCheck && llmCheck.blocked) {
     return llmCheck;
   }
